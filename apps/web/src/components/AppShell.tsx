@@ -8,11 +8,11 @@ import { api } from "@/lib/api";
 import type { HealthResponse } from "@/lib/types";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Beranda & Tanya AI", num: "1" },
+  { href: "/", label: "Beranda & Tanya", num: "1" },
   { href: "/analisis-lahan", label: "Cek Lahan", num: "2" },
-  { href: "/kalkulator-biaya", label: "Kalkulator Biaya", num: "3" },
+  { href: "/kalkulator-biaya", label: "Hitung Biaya", num: "3" },
   { href: "/peta-kalurahan", label: "Peta Kalurahan", num: "4" },
-  { href: "/metodologi", label: "Audit & Data", num: "5" },
+  { href: "/metodologi", label: "Info Data", num: "5" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -74,11 +74,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="font-medium text-[#303030]">Lereng Merapi</span>
             <span>
               {offline
-                ? "API Offline"
+                ? "Sedang Offline"
                 : health
                   ? health.llm_configured
-                    ? "100 Lahan · LLM Aktif"
-                    : "100 Lahan · Mode Hemat"
+                    ? "100 Lahan · Asisten Aktif"
+                    : "100 Lahan · Siap Dipakai"
                   : "100 Lahan · Cangkringan"}
             </span>
           </div>
@@ -97,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     active ? "text-[#20462B] underline underline-offset-4" : ""
                   }`}
                 >
-                  {item.label === "Beranda & Tanya AI" ? "Tanya AI" : item.label}
+                  {item.label === "Beranda & Tanya" ? "Tanya Tani" : item.label}
                 </Link>
               );
             })}
@@ -114,7 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             href="/#tanya-tani"
             className="flex items-center justify-center border-l border-[rgba(48,48,48,0.16)] text-[13px] font-medium text-[#303030] transition-colors hover:bg-[#DFD7C9]/50"
           >
-            Mulai Tanya
+            Tanya Asisten
           </Link>
         </div>
 
@@ -178,10 +178,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p>Status Layanan</p>
                 <p className="mt-0.5 text-[#F2EADA]">
                   {offline
-                    ? "API Offline"
+                    ? "Sedang Offline"
                     : health?.llm_configured
-                      ? "LLM Terhubung & RAG Aktif"
-                      : "Mode Hemat Deterministik"}
+                      ? "Asisten Pintar Aktif"
+                      : "Siap Dipakai"}
                 </p>
               </div>
               <div className="grid grid-cols-2 border-t border-[#F2EADA]/15">
@@ -190,7 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setDrawerOpen(false)}
                   className="flex min-h-[54px] items-center justify-center bg-[#F2EADA] text-sm font-medium text-[#303030]"
                 >
-                  Tanya AI
+                  Tanya Tani
                 </Link>
                 <Link
                   href="/analisis-lahan"
@@ -223,7 +223,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="md:col-span-5">
               <p className="eyebrow-tag-light">Tanya Cepat</p>
               <h2 className="mt-4 max-w-sm font-serif text-3xl font-light leading-snug text-[#F2EADA]">
-                Ajukan pertanyaan budidaya langsung ke asisten data.
+                Mau tanya soal tanam atau biaya di Cangkringan?
               </h2>
               <form
                 onSubmit={handleFooterAsk}
@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="text"
                   value={quickQuery}
                   onChange={(e) => setQuickQuery(e.target.value)}
-                  placeholder="Mis. biaya tanam salak 0,4 ha..."
+                  placeholder="Mis. biaya tanam salak 0,4 hektar..."
                   className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-[#F2EADA] placeholder:text-[#ADB19F] focus:outline-none"
                 />
                 <button
@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Col 2: Metadata */}
             <div className="space-y-6 text-sm md:col-span-3">
               <div>
-                <p className="text-xs text-[#ADB19F]">Wilayah</p>
+                <p className="text-xs text-[#ADB19F]">Wilayah Layanan</p>
                 <p className="mt-1">Kecamatan Cangkringan, Sleman, DIY</p>
               </div>
               <div>
@@ -258,17 +258,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="text-[#ADB19F]">Mohammad Tyas Subianto</p>
               </div>
               <div>
-                <p className="text-xs text-[#ADB19F]">Prinsip Kejujuran Data</p>
+                <p className="text-xs text-[#ADB19F]">Komitmen Kami</p>
                 <p className="mt-1 text-[#ADB19F]">
-                  Tanpa data pribadi petani · Tanpa prediksi yield R² negatif ·
-                  Acuan BPS/Bapanas
+                  Tidak menyimpan data pribadi · Hitungan jelas · Pakai acuan
+                  resmi BPS
                 </p>
               </div>
             </div>
 
             {/* Col 3: Numbered Sitemap (1-5) */}
             <div className="md:col-span-4">
-              <p className="text-xs text-[#ADB19F]">Peta Halaman</p>
+              <p className="text-xs text-[#ADB19F]">Menu Halaman</p>
               <div className="mt-3 border-t border-[#F2EADA]/15">
                 {NAV_ITEMS.map((item) => (
                   <Link

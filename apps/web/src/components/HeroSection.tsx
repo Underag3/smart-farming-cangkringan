@@ -140,14 +140,14 @@ export function HeroSection() {
         <div className="flex flex-col justify-between gap-8 px-5 pb-8 md:flex-row md:items-end md:px-10 md:pb-10">
           <BlurReveal immediate delay={0.12} className="max-w-md md:ml-[24%]">
             <p className="font-serif text-3xl font-light leading-[1.15] text-[#F2EADA] md:text-[42px]">
-              Memahami Lahan Merapi, Menanam Lebih Terukur
+              Kenali Lahan Merapi, Rencanakan Tanam Lebih Tenang
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <Link href="/analisis-lahan" className="btn-drs-primary">
-                Cek Lahan Anda
+                Cek Lahan Saya
               </Link>
               <a href="#tanya-tani" className="btn-drs-dashed-light">
-                Tanya Asisten AI
+                Tanya Asisten
               </a>
             </div>
           </BlurReveal>
@@ -156,7 +156,7 @@ export function HeroSection() {
             href="#cerita-lahan"
             className="inline-flex items-center gap-3 self-end text-xs tracking-wide text-[#F2EADA]/90 hover:text-[#F2EADA]"
           >
-            <span>Gulir untuk jelajahi</span>
+            <span>Gulir ke bawah</span>
             <ArrowDown className="h-4 w-4 arrows-bounce" />
           </a>
         </div>

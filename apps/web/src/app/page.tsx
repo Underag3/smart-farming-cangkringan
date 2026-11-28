@@ -11,71 +11,71 @@ import { formatRupiah } from "@/lib/whatsapp";
 const SPACE_TABS = [
   {
     id: "seg-a",
-    label: "SEGMEN A · NETRAL",
-    subtitle: "42 Lahan · Zona Menengah-Netral",
+    label: "KELOMPOK A · TANAH NETRAL",
+    subtitle: "42 Lahan · Ketinggian Sedang & Tanah Netral",
     image: "/images/segmen-a-padi.jpg",
     imageAlt: "Persawahan padi bertingkat dengan saluran irigasi batu di lereng Merapi",
     description:
-      "Elevasi rata-rata 654,2 m dengan pH paling mendekati netral (6,56), C-organik 2,36%, dan NDVI 0,694. Mendukung rotasi padi-palawija atau hortikultura saat air tersedia.",
+      "Ketinggian rata-rata 654 m dengan pH tanah paling mendekati netral (6,56), kesuburan organik 2,36%, dan tanaman cukup rapat (NDVI 0,694). Cocok untuk giliran tanam padi, jagung, atau sayuran bila air lancar.",
     metrics: [
-      { k: "Elevasi Pusat", v: "654,2 m" },
-      { k: "pH Tanah Pusat", v: "6,56" },
-      { k: "C-Organik", v: "2,36%" },
-      { k: "NDVI Rata-rata", v: "0,694" },
+      { k: "Ketinggian Rata-rata", v: "654,2 m" },
+      { k: "pH Tanah", v: "6,56" },
+      { k: "Bahan Organik", v: "2,36%" },
+      { k: "Kehijauan (NDVI)", v: "0,694" },
     ],
     ctaHref: "/analisis-lahan",
-    ctaLabel: "Uji Profil Lahan Anda",
+    ctaLabel: "Cek Lahan Anda",
   },
   {
     id: "seg-b",
-    label: "SEGMEN B · LERENG ATAS",
-    subtitle: "36 Lahan · Subur & Vegetasi Rapat",
+    label: "KELOMPOK B · LERENG ATAS",
+    subtitle: "36 Lahan · Subur & Tanaman Rapat",
     image: "/images/segmen-b-salak.jpg",
     imageAlt: "Kebun Salak Pondoh rapat di tanah vulkanik lereng Merapi",
     description:
-      "Elevasi rata-rata 763,9 m dengan karbon organik tertinggi (2,66%) dan kanopi terapat (NDVI 0,774), namun pH cenderung agak asam (5,94). Cocok untuk Salak Pondoh dan konservasi lereng.",
+      "Berada lebih tinggi (rata-rata 764 m) dengan kandungan organik tertinggi (2,66%) dan tanaman paling rimbun (NDVI 0,774), namun tanahnya agak masam (pH 5,94). Sangat pas untuk Salak Pondoh dan kebun lereng.",
     metrics: [
-      { k: "Elevasi Pusat", v: "763,9 m" },
-      { k: "pH Tanah Pusat", v: "5,94" },
-      { k: "C-Organik", v: "2,66%" },
-      { k: "NDVI Rata-rata", v: "0,774" },
+      { k: "Ketinggian Rata-rata", v: "763,9 m" },
+      { k: "pH Tanah", v: "5,94" },
+      { k: "Bahan Organik", v: "2,66%" },
+      { k: "Kehijauan (NDVI)", v: "0,774" },
     ],
     ctaHref: "/analisis-lahan",
-    ctaLabel: "Analisis Lereng Atas",
+    ctaLabel: "Cek Lahan Lereng Atas",
   },
   {
     id: "seg-c",
-    label: "SEGMEN C · VEGETASI JARANG",
-    subtitle: "22 Lahan · Lereng Bawah",
+    label: "KELOMPOK C · LAHAN TERBUKA",
+    subtitle: "22 Lahan · Lereng Bawah & Lebih Terbuka",
     image: "/images/segmen-c-palawija.jpg",
     imageAlt: "Lahan kering terasering dengan mulsa jerami dan tanaman jagung cabai",
     description:
-      "Elevasi rata-rata 553,3 m dengan NDVI terendah (0,577) dan pH 5,97. Prioritaskan kompos matang/probiotik hayati dan sesuaikan komoditas dengan tipe irigasi.",
+      "Berada di lereng lebih rendah (rata-rata 553 m) dengan tutupan tanaman paling jarang (NDVI 0,577) dan pH 5,97. Sebaiknya ditambah kompos atau pupuk organik untuk menjaga kelembapan tanah.",
     metrics: [
-      { k: "Elevasi Pusat", v: "553,3 m" },
-      { k: "pH Tanah Pusat", v: "5,97" },
-      { k: "C-Organik", v: "2,43%" },
-      { k: "NDVI Rata-rata", v: "0,577" },
+      { k: "Ketinggian Rata-rata", v: "553,3 m" },
+      { k: "pH Tanah", v: "5,97" },
+      { k: "Bahan Organik", v: "2,43%" },
+      { k: "Kehijauan (NDVI)", v: "0,577" },
     ],
     ctaHref: "/analisis-lahan",
     ctaLabel: "Cek Kebutuhan Tanah",
   },
   {
     id: "kalurahan",
-    label: "5 KALURAHAN MERAPI",
+    label: "5 KALURAHAN CANGKRINGAN",
     subtitle: "100 Lahan · Total 108,7 Hektar",
     image: "/images/hero-merapi.jpg",
     imageAlt: "Lanskap lima kalurahan Cangkringan berlatar Gunung Merapi",
     description:
-      "Mencakup Umbulharjo (26), Argomulyo (24), Wukirsari (18), Glagaharjo (17 — NDVI terendah 0,621), dan Kepuharjo (15 — NDVI tertinggi 0,743). Seluruhnya tanah Regosol Vulkanik Merapi.",
+      "Meliputi Umbulharjo (26), Argomulyo (24), Wukirsari (18), Glagaharjo (17), dan Kepuharjo (15). Semua lahannya berjenis tanah vulkanik Merapi.",
     metrics: [
-      { k: "Rentang Elevasi", v: "451–899 m" },
+      { k: "Ketinggian Lahan", v: "451–899 m" },
       { k: "Irigasi Teknis", v: "35 Lahan" },
       { k: "Semi Teknis", v: "32 Lahan" },
       { k: "Tadah Hujan", v: "33 Lahan" },
     ],
     ctaHref: "/peta-kalurahan",
-    ctaLabel: "Buka Peta Kalurahan",
+    ctaLabel: "Lihat Peta Kalurahan",
   },
 ];
 
@@ -87,7 +87,7 @@ const FEATURED_CROPS = [
     image: "/images/segmen-a-padi.jpg",
     imageAlt: "Hamparan sawah padi beririgasi di lereng Merapi",
     summary:
-      "Menyerap porsi tenaga kerja terbesar (51,9% dari modal per ha). Memerlukan irigasi teknis/semi teknis dan pengendalian preventif hama Wereng (12 dari 30 catatan hama).",
+      "Biaya tenaga kerjanya paling besar (lebih dari separuh modal per hektar). Paling baik ditanam jika pengairan lancar, serta rutin mengecek pangkal batang dari hama Wereng.",
   },
   {
     name: "Salak Pondoh",
@@ -96,16 +96,16 @@ const FEATURED_CROPS = [
     image: "/images/segmen-b-salak.jpg",
     imageAlt: "Rumpun Salak Pondoh Sleman dengan tandan buah di tanah vulkanik",
     summary:
-      "Komoditas unggulan lereng Merapi dengan biaya per hektar paling efisien di dataset. Sangat adaptif pada pH agak asam (5,5–6,5) dengan pupuk kandang/kompos dan probiotik.",
+      "Tanaman andalan lereng Merapi dengan biaya tanam per hektar paling hemat di catatan kami. Tumbuh subur di tanah agak masam (pH 5,5–6,5) dengan tambahan pupuk kandang atau kompos.",
   },
   {
-    name: "Jagung & Hortikultura",
+    name: "Jagung & Sayuran",
     variety: "Bisi 18 / Keriting Lokal / Servo / Tajuk",
     costPerHa: 11009217,
     image: "/images/crop-hortikultura.jpg",
     imageAlt: "Hasil panen bawang merah, cabai merah, dan kompos organik di keranjang bambu",
     summary:
-      "Alternatif rotasi palawija dan hortikultura (Jagung Rp 11,01 jt, Bawang Merah Rp 10,31 jt, Cabai Merah Rp 10,28 jt, Tomat Rp 9,85 jt per ha) sesuai elevasi dan ketersediaan air.",
+      "Pilihan bagus untuk selingan tanam: Jagung (Rp 11,01 jt/ha), Bawang Merah (Rp 10,31 jt/ha), Cabai Merah (Rp 10,28 jt/ha), dan Tomat (Rp 9,85 jt/ha) sesuai ketinggian dan musim.",
   },
 ];
 
@@ -130,16 +130,16 @@ export default function HomePage() {
             <BlurReveal>
               <p className="eyebrow-tag">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#303030]" />
-                <span>Konteks Wilayah</span>
+                <span>Kenapa TaniCerdas Dibuat?</span>
               </p>
               <p className="mt-6 font-serif text-3xl font-light leading-[1.22] text-[#303030] md:text-[42px]">
-                Berawal dari kebutuhan petani lereng Merapi akan satu tempat
-                bertanya yang ringkas — memadukan data 100 lahan Cangkringan,
-                rincian modal nyata, dan batasan ilmiah yang jujur.
+                Petani di lereng Merapi butuh satu tempat bertanya yang praktis
+                dan ramah — memadukan catatan 100 lahan Cangkringan, rincian
+                modal tanam, serta penjelasan yang jujur apa adanya.
               </p>
               <div className="mt-8">
                 <Link href="/metodologi" className="btn-drs-dashed">
-                  Pelajari Audit Data
+                  Lihat Sumber Data
                 </Link>
               </div>
             </BlurReveal>
@@ -153,14 +153,14 @@ export default function HomePage() {
           <BlurReveal className="text-center">
             <p className="eyebrow-tag">
               <span className="h-1.5 w-1.5 rounded-full bg-[#303030]" />
-              <span>Lanskap Agro-Ekologi</span>
+              <span>Gambaran Lapangan</span>
             </p>
             <h2 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-5xl">
-              Tiga Wajah Lahan Merapi
+              Tiga Kondisi Lahan Merapi
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm text-[#5C584F]">
-              Dari sawah beririgasi teknis, kebun Salak Pondoh lereng atas,
-              hingga lahan tadah hujan di lima kalurahan Cangkringan.
+              Mulai dari sawah beririgasi lancar, kebun Salak Pondoh di lereng
+              atas, sampai lahan tadah hujan di lima kalurahan Cangkringan.
             </p>
           </BlurReveal>
 
@@ -223,9 +223,9 @@ export default function HomePage() {
           <div className="flex min-h-[480px] flex-col justify-between rounded-[6px] bg-[#20462B] p-6 text-[#F2EADA] md:min-h-[600px] md:p-10">
             <div>
               <h2 className="font-serif text-3xl font-light leading-tight md:text-4xl">
-                Bagaimana Lahan
+                Mengenal Kelompok
                 <br />
-                Cangkringan Dipetakan
+                Lahan Cangkringan
               </h2>
 
               <div className="mt-10 flex flex-col gap-2.5" role="tablist">
@@ -278,7 +278,7 @@ export default function HomePage() {
               <div>
                 <p className="eyebrow-tag">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-                  <span>Profil Terverifikasi</span>
+                  <span>Ringkasan Data</span>
                 </p>
                 <h3 className="mt-2 font-serif text-3xl font-light text-[#303030]">
                   {currentTab.subtitle}
@@ -307,8 +307,8 @@ export default function HomePage() {
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                 <p className="max-w-xs text-xs text-[#5C584F]">
-                  Segmentasi K-Means 4 fitur biofisik memiliki silhouette 0,2233
-                  dan bersifat eksploratif.
+                  Pengelompokan lahan ini bersifat gambaran awal untuk membantu
+                  diskusi, bukan kepastian mutlak.
                 </p>
                 <Link href={currentTab.ctaHref} className="btn-drs-primary">
                   {currentTab.ctaLabel}
@@ -330,15 +330,15 @@ export default function HomePage() {
               <div>
                 <p className="eyebrow-tag">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-                  <span>Asisten Hibrida RAG &amp; Tool-Calling</span>
+                  <span>Tanya Jawab Seputar Tani</span>
                 </p>
                 <h2 className="mt-3 font-serif text-4xl font-light uppercase tracking-tight text-[#303030] md:text-5xl">
-                  Tanya Tani Cangkringan
+                  Tanya Asisten TaniCerdas
                 </h2>
               </div>
               <p className="max-w-md text-sm text-[#5C584F]">
-                Setiap angka biaya, profil lahan, dan acuan BPS dihitung oleh
-                modul deterministik sehingga tidak mengarang angka.
+                Semua hitungan biaya, info lahan, dan harga acuan diambil dari
+                catatan data asli sehingga jawabannya jelas dan tidak mengarang.
               </p>
             </div>
           </BlurReveal>
@@ -361,10 +361,10 @@ export default function HomePage() {
           <BlurReveal className="text-center">
             <p className="eyebrow-tag">
               <span className="h-1.5 w-1.5 rounded-full bg-[#303030]" />
-              <span>Referensi Biaya &amp; Varietas Lokal</span>
+              <span>Perkiraan Modal &amp; Jenis Bibit</span>
             </p>
             <h2 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-5xl">
-              Komoditas Di Lereng Merapi
+              Tanaman Unggulan Cangkringan
             </h2>
           </BlurReveal>
 
@@ -387,13 +387,13 @@ export default function HomePage() {
                         href={`/kalkulator-biaya?komoditas=${encodeURIComponent(
                           crop.name === "Padi Sawah"
                             ? "Padi"
-                            : crop.name === "Jagung & Hortikultura"
+                            : crop.name === "Jagung & Sayuran"
                               ? "Jagung"
                               : crop.name
                         )}&luas=1`}
                         className="btn-drs-primary"
                       >
-                        Hitung RAB
+                        Hitung Biaya
                       </Link>
                       <Link href="/analisis-lahan" className="btn-drs-dashed">
                         Cek Kecocokan
@@ -438,19 +438,19 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 border-t border-[rgba(48,48,48,0.2)] md:grid-cols-3">
           {[
             {
-              eyebrow: "INTEGRITAS MODEL",
-              title: "Jujur Terhadap Batas Data",
-              text: "Prediksi hasil panen dinonaktifkan karena R² regresi bernilai negatif (-0,130 dan -0,076), dan Price_Data acak tidak pernah dipakai menghitung laba.",
+              eyebrow: "JUJUR PADA DATA",
+              title: "Apa Adanya, Tidak Mengada-ada",
+              text: "Kami tidak menampilkan tebakan hasil panen atau keuntungan karena data uji belum akurat dan data harga simulasi tidak masuk akal.",
             },
             {
-              eyebrow: "ZONA BIOFISIK",
-              title: "Berakar pada Karakter Tanah",
-              text: "Memisahkan luas petak dari pengelompokan tanah menaikkan kualitas klaster (+32%) untuk tanah Regosol Vulkanik Merapi di 5 kalurahan.",
+              eyebrow: "KENAL TANAH SENDIRI",
+              title: "Sesuai Kondisi Lereng Merapi",
+              text: "Pengelompokan lahan hanya melihat ketinggian, pH, bahan organik, dan kehijauan tanaman di 5 kalurahan agar lebih masuk akal untuk petani.",
             },
             {
-              eyebrow: "SIAP LAPANGAN",
-              title: "RAB & Titik Impas Nyata",
-              text: "Setiap analisis lahan terhubung langsung dengan kalkulator biaya proporsional, acuan resmi BPS/Bapanas, dan ringkasan siap kirim ke WhatsApp.",
+              eyebrow: "MUDAH DIHITUNG",
+              title: "Rencana Modal yang Jelas",
+              text: "Setiap hasil cek lahan langsung terhubung ke hitung biaya sesuai luas sawah Anda, lengkap dengan tombol bagikan ke WhatsApp.",
             },
           ].map((col, idx) => (
             <BlurReveal
@@ -491,11 +491,11 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto max-w-5xl">
           <BlurReveal className="text-center">
-            <p className="eyebrow-tag-light">Transparansi Ilmiah</p>
+            <p className="eyebrow-tag-light">Keterbukaan Sistem</p>
             <h2 className="mt-4 font-serif text-4xl font-light uppercase leading-tight text-[#F2EADA] md:text-6xl">
-              Terbuka Dalam Angka,
+              Jelas Sumbernya,
               <br />
-              Hati-Hati Dalam Klaim
+              Jujur Keterbatasannya
             </h2>
           </BlurReveal>
 
@@ -503,21 +503,21 @@ export default function HomePage() {
             {[
               {
                 align: "left",
-                eyebrow: "KLUSTERING 4 FITUR",
-                title: "Silhouette 0,2233",
-                text: "Pengelompokan eksploratif tanpa melibatkan luas lahan memberi profil tanah yang lebih konsisten, lengkap dengan peringatan otomatis untuk input di luar sebaran Cangkringan.",
+                eyebrow: "KELOMPOK LAHAN AWAL",
+                title: "Bukan Pengganti Uji Lab",
+                text: "Kelompok lahan membantu memberi gambaran cepat, lengkap dengan peringatan otomatis bila angka yang Anda masukkan berbeda jauh dari kondisi umum di Cangkringan.",
               },
               {
                 align: "right",
-                eyebrow: "KETERBATASAN HAMA",
-                title: "30 Catatan Lapangan",
-                text: "Wereng mendominasi 12 dari 30 catatan hama. Karena sampelnya tipis dan terdapat anomali pencatatan, sistem menolak klaim peringatan dini otomatis.",
+                eyebrow: "CATATAN HAMA MASIH SEDIKIT",
+                title: "Baru Ada 30 Catatan",
+                text: "Wereng paling sering muncul (12 dari 30 catatan). Karena datanya masih sedikit, tetap lakukan pengecekan rutin langsung di sawah bersama PPL.",
               },
               {
                 align: "left",
-                eyebrow: "ACUAN RESMI",
-                title: "Pembanding BPS & Bapanas",
-                text: "Harga gabah 2025 Rp 7.081/kg, HPP GKP Rp 6.500/kg, HPP jagung Rp 5.500/kg, serta produktivitas padi 4,635 ton/ha dipakai sebagai tolok ukur yang terverifikasi.",
+                eyebrow: "HARGA PEMBANDING RESMI",
+                title: "Acuan BPS & Pemerintah",
+                text: "Kami memakai acuan resmi harga gabah 2025 Rp 7.081/kg, HPP gabah Rp 6.500/kg, HPP jagung Rp 5.500/kg, serta rata-rata panen padi 4,635 ton/ha.",
               },
             ].map((beat) => (
               <BlurReveal
@@ -543,18 +543,18 @@ export default function HomePage() {
       <section className="bg-[#DFD7C9] px-5 pt-24 pb-16 text-center md:px-10 md:pt-32">
         <BlurReveal className="mx-auto max-w-xl">
           <h2 className="font-serif text-4xl font-light uppercase leading-[1.08] text-[#303030] md:text-6xl">
-            Rencanakan Musim Tanam Dengan Tenang
+            Siap Merencanakan Musim Tanam?
           </h2>
           <p className="mt-5 text-sm leading-relaxed text-[#5C584F]">
-            Periksa kesesuaian pH, elevasi, dan vegetasi lahan Anda atau hitung
-            estimasi modal tanam sebelum turun ke sawah.
+            Cek dulu kondisi pH dan ketinggian lahan Anda, atau hitung perkiraan
+            modal tanam sebelum mulai menggarap sawah.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/analisis-lahan" className="btn-drs-primary">
-              Analisis Lahan Sekarang
+              Cek Lahan Saya
             </Link>
             <Link href="/kalkulator-biaya" className="btn-drs-dashed">
-              Buka Kalkulator RAB
+              Hitung Biaya Tanam
             </Link>
           </div>
         </BlurReveal>
@@ -573,10 +573,10 @@ export default function HomePage() {
             <div className="absolute inset-0 bg-gradient-to-t from-[#112617]/85 via-[#112617]/25 to-transparent" />
             <div className="relative z-10">
               <p className="text-[11px] uppercase tracking-[0.14em] text-[#F2EADA]/80">
-                JELAJAHI
+                LIHAT WILAYAH
               </p>
               <p className="mt-1 font-serif text-4xl font-light uppercase">
-                KALURAHAN
+                5 KALURAHAN
               </p>
             </div>
           </Link>
@@ -587,7 +587,7 @@ export default function HomePage() {
           >
             <img
               src="/images/crop-hortikultura.jpg"
-              alt="Kalkulator RAB dan rincian modal 6 komoditas"
+              alt="Kalkulator biaya dan rincian modal 6 tanaman"
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
@@ -597,7 +597,7 @@ export default function HomePage() {
                 HITUNG MODAL
               </p>
               <p className="mt-1 font-serif text-4xl font-light uppercase">
-                KALKULATOR RAB
+                BIAYA TANAM
               </p>
             </div>
           </Link>

@@ -6,8 +6,8 @@ interface DisclaimerBannerProps {
 }
 
 export function DisclaimerBanner({
-  title = "Catatan Batasan & Transparansi",
-  message = "Segmentasi lahan bersifat eksploratif (silhouette 0,2233) dan seluruh rekomendasi merupakan panduan awal, bukan keputusan agronomi mutlak. Konsultasikan dengan PPL kalurahan sebelum perubahan besar.",
+  title = "Catatan Penting",
+  message = "Pengelompokan lahan ini hanya gambaran awal untuk membantu perencanaan, bukan hasil uji laboratorium tanah. Sebaiknya tetap berdiskusi dengan penyuluh pertanian (PPL) kalurahan sebelum mengambil keputusan besar.",
 }: DisclaimerBannerProps) {
   return (
     <div
@@ -17,7 +17,7 @@ export function DisclaimerBanner({
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" />
         <div className="text-sm leading-relaxed">
-          <p className="font-semibold tracking-wide uppercase text-[11px] text-[#8D6E63]">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#8D6E63]">
             {title}
           </p>
           <p className="mt-1 text-[#303030]">{message}</p>

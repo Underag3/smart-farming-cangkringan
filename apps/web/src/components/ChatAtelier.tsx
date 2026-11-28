@@ -33,9 +33,9 @@ export function ChatAtelier() {
       id: "welcome",
       role: "assistant",
       content:
-        "Selamat datang di ruang tanya TaniCerdas. Ajukan pertanyaan seputar biaya tanam sesuai luas lahan, hama wereng, kondisi 5 kalurahan, atau profil pH dan elevasi lahan Anda.",
+        "Halo Pak/Bu Tani! Silakan tanya apa saja seputar biaya tanam sesuai luas lahan, hama wereng, kondisi 5 kalurahan di Cangkringan, atau kecocokan tanah Anda.",
       citations: [
-        { source: "Basis Pengetahuan Terkurasi", detail: "6 dokumen Cangkringan" },
+        { source: "Catatan Data Cangkringan", detail: "6 dokumen panduan" },
       ],
     },
   ]);
@@ -112,9 +112,9 @@ export function ChatAtelier() {
         <div className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA]">
           <div className="flex items-center justify-between border-b border-[rgba(48,48,48,0.16)] px-5 py-3 text-xs text-[#5C584F]">
             <span className="uppercase tracking-[0.12em]">
-              Ruang Konsultasi Agronomi
+              Ruang Tanya Petani
             </span>
-            <span>Sitasi Wajib · Anti-Halusinasi</span>
+            <span>Dijawab dari data terpercaya</span>
           </div>
 
           <div className="max-h-[460px] space-y-4 overflow-y-auto p-5">
@@ -148,7 +148,7 @@ export function ChatAtelier() {
                         ))}
                         {msg.mode === "fallback" && (
                           <span className="rounded-[3px] border border-dashed border-[#8D6E63] px-2 py-0.5 font-medium text-[#8D6E63]">
-                            Mode Cadangan Deterministik
+                            Jawaban Otomatis Data
                           </span>
                         )}
                       </div>
@@ -190,7 +190,7 @@ export function ChatAtelier() {
             {loading && (
               <div className="flex justify-start">
                 <div className="rounded-[4px] border border-[rgba(48,48,48,0.18)] bg-[#DFD7C9]/65 px-4 py-3 text-sm text-[#5C584F]">
-                  Menelusuri basis pengetahuan &amp; menghitung data...
+                  Sebentar ya, sedang mencarikan jawaban dan hitungannya...
                 </div>
               </div>
             )}
@@ -213,7 +213,7 @@ export function ChatAtelier() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Tulis pertanyaan Anda, mis. biaya tanam salak 0,4 ha..."
+              placeholder="Tulis pertanyaan Anda di sini, mis. biaya tanam salak 0,4 ha..."
               className="min-h-[48px] flex-1 rounded-[4px] border border-[rgba(48,48,48,0.25)] bg-[#DFD7C9]/45 px-4 text-base text-[#303030] placeholder:text-[#5C584F] focus:border-[#20462B] focus:outline-none"
             />
             <button
@@ -233,11 +233,10 @@ export function ChatAtelier() {
         <div>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-            <span>Contoh Pertanyaan Uji</span>
+            <span>Contoh Pertanyaan</span>
           </p>
           <p className="mt-2 text-sm text-[#5C584F]">
-            Ketuk salah satu skenario di bawah untuk menguji kalkulator tool
-            otomatis dan pencarian basis pengetahuan:
+            Bingung mau tanya apa? Ketuk salah satu contoh di bawah ini:
           </p>
           <div className="mt-4 space-y-2.5">
             {SAMPLE_QUESTIONS.map((q) => (

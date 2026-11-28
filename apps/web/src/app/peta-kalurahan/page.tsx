@@ -86,17 +86,18 @@ export default function PetaKalurahanPage() {
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-            <span>Konteks Spasial &amp; Iklim Wilayah</span>
+            <span>Mengenal Wilayah Cangkringan</span>
           </p>
           <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
-            5 Kalurahan Cangkringan
+            Profil 5 Kalurahan Cangkringan
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
-            Sebaran {data.dataset_meta.total_farms} titik sampel (
-            {data.dataset_meta.total_area_ha} ha, elevasi{" "}
+            Data dari {data.dataset_meta.total_farms} lahan sampel (total{" "}
+            {data.dataset_meta.total_area_ha} ha, ketinggian{" "}
             {data.dataset_meta.elevation_min_m}–
-            {data.dataset_meta.elevation_max_m} m, {data.dataset_meta.soil_type}
-            ). Ketuk kalurahan di panel kiri atau ketuk titik koordinat di peta.
+            {data.dataset_meta.elevation_max_m} m, tanah{" "}
+            {data.dataset_meta.soil_type}). Ketuk nama kalurahan di kiri atau
+            ketuk titik pada peta untuk melihat detailnya.
           </p>
         </BlurReveal>
 
@@ -190,7 +191,7 @@ export default function PetaKalurahanPage() {
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
                 <span className="text-xs uppercase tracking-[0.1em] text-[#5C584F]">
-                  Koordinat GPS Sampel (Utara ↑ Lereng Merapi)
+                  Peta Sebaran Lahan (Atas ↑ Arah Gunung Merapi)
                 </span>
                 <div className="flex gap-1.5">
                   <button
@@ -213,7 +214,7 @@ export default function PetaKalurahanPage() {
                         : "border border-dashed border-[rgba(48,48,48,0.4)] text-[#5C584F]"
                     }`}
                   >
-                    Warna: Segmen ML
+                    Warna: Kelompok
                   </button>
                 </div>
               </div>
@@ -291,10 +292,10 @@ export default function PetaKalurahanPage() {
         {/* Weather & Pest Hairline Split */}
         <section className="grid grid-cols-1 border-t border-[rgba(48,48,48,0.2)] md:grid-cols-2">
           <div className="border-b border-[rgba(48,48,48,0.2)] py-8 md:border-b-0 md:border-r md:pr-8">
-            <div className="flex items-center gap-2 text-[#303030]">
+              <div className="flex items-center gap-2 text-[#303030]">
               <CloudRain className="h-5 w-5 text-[#20462B]" />
               <h2 className="font-serif text-2xl font-light">
-                Curah Hujan 60 Bulan (mm/bulan)
+                Rata-rata Hujan per Bulan (mm)
               </h2>
             </div>
             <p className="mt-1 text-xs text-[#5C584F]">
@@ -331,7 +332,7 @@ export default function PetaKalurahanPage() {
             <div className="flex items-center gap-2 text-[#303030]">
               <Bug className="h-5 w-5 text-[#8D6E63]" />
               <h2 className="font-serif text-2xl font-light">
-                Catatan Hama ({data.pest_summary.total_records} Baris)
+                Catatan Hama ({data.pest_summary.total_records} Catatan)
               </h2>
             </div>
             <p className="mt-1 text-xs text-[#5C584F]">
@@ -356,8 +357,8 @@ export default function PetaKalurahanPage() {
         </section>
 
         <DisclaimerBanner
-          title="Catatan Batasan Spasial & Hama"
-          message="Sampel hama hanya 30 baris sehingga tidak dipakai untuk peringatan dini otomatis. Koordinat dan ringkasan lahan dipakai sebagai konteks awal pendampingan PPL."
+          title="Catatan Wilayah & Data Hama"
+          message="Catatan hama hanya berisi 30 baris sehingga belum cukup untuk peringatan dini otomatis. Selalu cek langsung kondisi tanaman di sawah bersama penyuluh kalurahan."
         />
       </div>
     </div>

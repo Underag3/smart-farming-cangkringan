@@ -71,15 +71,15 @@ function KalkulatorBiayaContent() {
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-            <span>Perencanaan Modal &amp; Titik Impas</span>
+            <span>Hitung Modal Tanam</span>
           </p>
           <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
-            Kalkulator RAB Usaha Tani
+            Kalkulator Biaya Usaha Tani
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
-            Menghitung proporsi benih, pupuk, pestisida, dan tenaga kerja
-            sesuai luas lahan aktual dari <code>Cost_Data</code>, tanpa
-            menggunakan harga jual simulasi.
+            Hitung perkiraan biaya benih, pupuk, pestisida, dan tenaga kerja
+            sesuai luas lahan Anda sendiri, tanpa memakai harga jual yang
+            tidak masuk akal.
           </p>
         </BlurReveal>
 
@@ -88,7 +88,7 @@ function KalkulatorBiayaContent() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#5C584F]">
-                Komoditas
+                Pilih Tanaman
               </span>
               <select
                 value={commodity}
@@ -174,7 +174,7 @@ function KalkulatorBiayaContent() {
                   onChange={(e) => setUseBep(e.target.checked)}
                   className="h-4 w-4 accent-[#20462B]"
                 />
-                <span>Hitung Simulasi Harga Titik Impas (Break-Even)</span>
+                <span>Hitung harga jual minimal agar balik modal</span>
               </label>
               {useBep && (
                 <div className="flex flex-wrap items-center gap-3">
@@ -183,7 +183,7 @@ function KalkulatorBiayaContent() {
                     step="0.01"
                     value={targetYield}
                     onChange={(e) => setTargetYield(e.target.value)}
-                    aria-label="Asumsi produktivitas ton per hektar"
+                    aria-label="Perkiraan hasil panen ton per hektar"
                     className="min-h-[44px] w-44 rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3 text-base"
                   />
                   <span className="text-xs text-[#5C584F]">ton / ha</span>
@@ -199,7 +199,7 @@ function KalkulatorBiayaContent() {
               }}
               className="btn-drs-dashed min-h-[40px] px-3.5 py-2 text-xs"
             >
-              Gunakan Acuan Padi BPS (4,635 t/ha)
+              Pakai Contoh Hasil Padi BPS (4,635 t/ha)
             </button>
           </div>
 
@@ -239,7 +239,7 @@ function KalkulatorBiayaContent() {
                   <div className="mt-8 border-t border-[#F2EADA]/15 pt-5">
                     <div className="flex items-center gap-2 text-xs uppercase tracking-[0.1em] text-[#ADB19F]">
                       <Calculator className="h-3.5 w-3.5" />
-                      <span>Harga Titik Impas (BEP)</span>
+                      <span>Minimal Harga Jual agar Balik Modal</span>
                     </div>
                     <p className="mt-2 font-serif text-3xl font-light text-[#F2EADA]">
                       {formatRupiah(
@@ -273,7 +273,7 @@ function KalkulatorBiayaContent() {
 
             <div className="flex flex-col justify-between rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-8">
               <div>
-                <p className="eyebrow-tag">Rincian 4 Komponen Biaya</p>
+                <p className="eyebrow-tag">Rincian Biaya per Keperluan</p>
                 <div className="mt-5 space-y-4">
                   {[
                     {
@@ -317,7 +317,7 @@ function KalkulatorBiayaContent() {
 
               {estimate.official_benchmarks.length > 0 && (
                 <div className="mt-8 border-t border-[rgba(48,48,48,0.18)] pt-4 text-sm">
-                  <p className="eyebrow-tag">Acuan Resmi BPS &amp; Bapanas</p>
+                  <p className="eyebrow-tag">Harga Pembanding Resmi (BPS &amp; Bapanas)</p>
                   <ul className="mt-2.5 space-y-1.5 text-[#5C584F]">
                     {estimate.official_benchmarks.map((bm) => (
                       <li key={bm.label} className="flex justify-between">
@@ -339,7 +339,7 @@ function KalkulatorBiayaContent() {
         {/* 6-Commodity Architectural Grid */}
         {costs.length > 0 && (
           <section>
-            <p className="eyebrow-tag">Referensi 6 Komoditas per 1 Hektar</p>
+            <p className="eyebrow-tag">Daftar Biaya 6 Tanaman per 1 Hektar</p>
             <div className="mt-4 grid grid-cols-1 border-t border-[rgba(48,48,48,0.2)] sm:grid-cols-2 lg:grid-cols-3">
               {costs.map((item) => (
                 <div
@@ -369,8 +369,8 @@ function KalkulatorBiayaContent() {
         )}
 
         <DisclaimerBanner
-          title="Mengapa Proyeksi Pendapatan Tidak Ditampilkan?"
-          message="Price_Data di dataset Vinix memiliki harga acak Rp 41.827-Rp 52.082/kg sehingga dilarang dipakai menghitung laba. Gunakan harga jual pasar lokal atau acuan resmi BPS/Bapanas."
+          title="Kenapa Perkiraan Untung Tidak Dihitung Otomatis?"
+          message="Data harga jual di dataset latihan nilainya terlalu tinggi dan tidak wajar (Rp 41.827–Rp 52.082/kg), sehingga tidak kami pakai. Silakan bandingkan dengan harga pasar di daerah Anda atau harga acuan resmi BPS di atas."
         />
       </div>
     </div>
