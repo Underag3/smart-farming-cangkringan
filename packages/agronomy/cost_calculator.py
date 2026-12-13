@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+import re
 from typing import Any
 
 from packages.agronomy.artifacts import load_summary_data
@@ -17,6 +19,7 @@ COMMODITY_ALIASES = {
     "tomat": "Tomat",
     "bawang": "Bawang Merah",
     "bawang merah": "Bawang Merah",
+    "brambang": "Bawang Merah",
     "salak": "Salak Pondoh",
     "salak pondoh": "Salak Pondoh",
 }
@@ -27,9 +30,14 @@ def normalize_commodity_name(raw_name: str) -> str:
     cleaned = " ".join(raw_name.strip().lower().split())
     if cleaned in COMMODITY_ALIASES:
         return COMMODITY_ALIASES[cleaned]
-    for alias, canonical in COMMODITY_ALIASES.items():
-        if alias in cleaned:
-            return canonical
+    for alias in sorted(COMMODITY_ALIASES.keys(), key=len, reverse=True):
+        if re.search(rf"\b{re.escape(alias)}\b", cleaned):
+            # Avoid matching generic "bawang" when explicitly "bawang putih", or "cabai" when "cabai rawit"
+            if alias == "bawang" and "bawang putih" in cleaned:
+                continue
+            if alias == "cabai" and "cabai rawit" in cleaned:
+                continue
+            return COMMODITY_ALIASES[alias]
     raise ValueError(
         f"Komoditas '{raw_name}' tidak ditemukan. Pilihan valid: "
         "Padi, Jagung, Cabai Merah, Tomat, Bawang Merah, Salak Pondoh."
@@ -48,8 +56,8 @@ def estimate_farming_cost(
     target_yield_ton_per_ha: float | None = None,
 ) -> dict[str, Any]:
     """Calculate proportional RAB breakdown and optional break-even price."""
-    if area_ha <= 0 or area_ha > 100:
-        raise ValueError("Luas lahan harus lebih dari 0 dan maksimal 100 hektar.")
+    if not math.isfinite(area_ha) or area_ha <= 0 or area_ha > 100:
+        raise ValueError("Luas lahan harus berupa angka valid (> 0 sampai 100 hektar).")
 
     canonical = normalize_commodity_name(commodity)
     lookup = get_cost_lookup()
@@ -67,8 +75,8 @@ def estimate_farming_cost(
     benchmarks = load_summary_data()["audit_findings"]["official_bps_benchmarks"]
     bep_info: dict[str, Any] | None = None
     if target_yield_ton_per_ha is not None:
-        if target_yield_ton_per_ha <= 0 or target_yield_ton_per_ha > 100:
-            raise ValueError("Target hasil panen harus antara > 0 dan 100 ton/ha.")
+        if not math.isfinite(target_yield_ton_per_ha) or target_yield_ton_per_ha <= 0 or target_yield_ton_per_ha > 100:
+            raise ValueError("Target hasil panen harus berupa angka valid (> 0 sampai 100 ton/ha).")
         expected_kg = target_yield_ton_per_ha * area_ha * 1000.0
         bep_rp_kg = round(total / expected_kg)
         bep_info = {

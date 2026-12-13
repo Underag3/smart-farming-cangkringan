@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+QuestionStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=600)]
+CommodityStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=60)]
+MessageIdStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=4, max_length=64)]
+ChatContentStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+ShortLabelStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 
 
 class LandAnalyzeRequest(BaseModel):
@@ -24,7 +30,7 @@ class LandAnalyzeRequest(BaseModel):
 class CostEstimateRequest(BaseModel):
     """Input validation for proportional RAB & break-even calculator."""
 
-    commodity: str = Field(..., min_length=2, max_length=60)
+    commodity: CommodityStr
     area_ha: float = Field(1.0, gt=0, le=100)
     target_yield_ton_per_ha: float | None = Field(default=None, gt=0, le=100)
 
@@ -33,20 +39,36 @@ class ChatMessage(BaseModel):
     """Single message turn in short conversation history."""
 
     role: Literal["user", "assistant"]
-    content: str = Field(..., min_length=1, max_length=2000)
+    content: ChatContentStr
+
+
+class LandContextInput(BaseModel):
+    """Typed structured land context to prevent arbitrary system prompt injection."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    elevation_m: float | None = Field(default=None, ge=0, le=3000)
+    soil_ph: float | None = Field(default=None, ge=0, le=14)
+    organic_carbon: float | None = Field(default=None, ge=0, le=20)
+    ndvi: float | None = Field(default=None, ge=-1, le=1)
+    area_ha: float | None = Field(default=None, gt=0, le=100)
+    irrigation: Literal["Teknis", "Semi Teknis", "Tadah Hujan"] | None = None
+    segment_id: Literal["A", "B", "C"] | None = None
+    segment_name: ShortLabelStr | None = None
+    top_commodities: list[ShortLabelStr] | None = Field(default=None, max_length=6)
 
 
 class ChatRequest(BaseModel):
-    """Chat query payload with optional multi-turn history and land context."""
+    """Chat query payload with optional multi-turn history and typed land context."""
 
-    question: str = Field(..., min_length=2, max_length=600)
+    question: QuestionStr
     history: list[ChatMessage] = Field(default_factory=list, max_length=10)
-    land_context: dict | None = Field(default=None)
+    land_context: LandContextInput | None = Field(default=None)
 
 
 class FeedbackRequest(BaseModel):
     """Anonymous thumbs-up/down feedback for chat evaluation."""
 
-    message_id: str = Field(..., min_length=4, max_length=64)
+    message_id: MessageIdStr
     rating: Literal[1, -1]
     comment: str | None = Field(default=None, max_length=300)

@@ -75,6 +75,11 @@ export function SmoothScrollProvider({
         window.scrollTo(0, 0);
       }
     }
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReduced) return;
+
     const id = window.setTimeout(async () => {
       try {
         const { ScrollTrigger } = await import("gsap/ScrollTrigger");

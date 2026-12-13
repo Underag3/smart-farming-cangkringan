@@ -10,16 +10,26 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+DEFAULT_DB_PATH = Path(__file__).resolve().parent / "telemetry.db"
+
+
 def _db_path() -> Path:
-    raw = os.getenv("SQLITE_DB_PATH", "apps/api/storage/telemetry.db")
-    path = Path(raw)
+    raw = os.getenv("SQLITE_DB_PATH", "").strip()
+    path = Path(raw) if raw else DEFAULT_DB_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
 
 
+def _connect() -> sqlite3.Connection:
+    conn = sqlite3.connect(_db_path(), timeout=5.0)
+    conn.execute("PRAGMA journal_mode=WAL;")
+    conn.execute("PRAGMA busy_timeout=5000;")
+    return conn
+
+
 def init_db() -> None:
     """Create telemetry tables if they do not exist."""
-    with closing(sqlite3.connect(_db_path())) as conn:
+    with closing(_connect()) as conn:
         with conn:
             conn.execute(
                 """
@@ -45,6 +55,9 @@ def init_db() -> None:
                 )
                 """
             )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_chat_feedback_message_id ON chat_feedback (message_id);"
+            )
 
 
 def log_chat_turn(
@@ -56,7 +69,7 @@ def log_chat_turn(
 ) -> None:
     """Persist an anonymized chat interaction without user identity."""
     now = datetime.now(timezone.utc).isoformat()
-    with closing(sqlite3.connect(_db_path())) as conn:
+    with closing(_connect()) as conn:
         with conn:
             conn.execute(
                 """
@@ -70,7 +83,7 @@ def log_chat_turn(
 def log_feedback(message_id: str, rating: int, comment: str | None = None) -> None:
     """Store anonymous thumbs-up/down rating for a chat message."""
     now = datetime.now(timezone.utc).isoformat()
-    with closing(sqlite3.connect(_db_path())) as conn:
+    with closing(_connect()) as conn:
         with conn:
             conn.execute(
                 """

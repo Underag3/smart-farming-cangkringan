@@ -50,7 +50,7 @@ origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
 )
@@ -62,9 +62,13 @@ def health_check() -> dict:
     """Report service readiness, model silhouette, and LLM configuration status."""
     profil = load_segment_profiles()
     retriever = get_retriever()
+    try:
+        ml_loaded = load_segmentation_model() is not None and load_scaler() is not None
+    except Exception:
+        ml_loaded = False
     return {
         "status": "ok",
-        "ml_model_loaded": True,
+        "ml_model_loaded": ml_loaded,
         "rag_chunks_loaded": len(retriever.chunks),
         "llm_configured": bool(os.getenv("LLM_API_KEY", "").strip()),
         "model_silhouette": profil["silhouette_score"],

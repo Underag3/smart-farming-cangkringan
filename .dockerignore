@@ -1,0 +1,16 @@
+.git
+.venv
+.pytest_cache
+__pycache__/
+**/__pycache__/
+*.pyc
+node_modules/
+**/node_modules/
+apps/web/.next/
+apps/web/.env*
+apps/api/storage/*.db*
+.env
+.env.*
+!.env.example
+data/*.xlsx
+*.xlsx

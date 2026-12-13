@@ -60,15 +60,23 @@ export function BlurReveal({
       revertCtx = () => ctx.revert();
     }
 
+    const revealFallback = () => {
+      if (ref.current) {
+        ref.current.style.opacity = "1";
+        ref.current.style.filter = "none";
+        ref.current.style.transform = "none";
+      }
+    };
+
     if (immediate) {
-      animateElement().catch(() => {});
+      animateElement().catch(revealFallback);
     } else {
       el.style.opacity = "0";
       observer = new IntersectionObserver(
         (entries) => {
           if (entries.some((entry) => entry.isIntersecting)) {
             observer?.disconnect();
-            animateElement().catch(() => {});
+            animateElement().catch(revealFallback);
           }
         },
         { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }

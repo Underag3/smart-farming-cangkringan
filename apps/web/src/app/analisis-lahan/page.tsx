@@ -107,15 +107,15 @@ export default function AnalisisLahanPage() {
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-            <span>Cek Kondisi Lahan</span>
+            <span>Analisis Kondisi Lahan</span>
           </p>
           <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
-            Cek Kecocokan &amp; Kesehatan Lahan
+            Analisis Kesesuaian &amp; Kondisi Lahan
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
-            Masukkan ketinggian lahan, pH tanah, kesuburan organik, dan tingkat
-            kehijauan tanaman (NDVI) untuk melihat gambaran kelompok lahan
-            serta tanaman yang paling cocok.
+            Masukkan data ketinggian tempat, pH tanah, bahan organik, dan
+            indeks vegetasi (NDVI) untuk melihat kelompok lahan dan rekomendasi
+            komoditas yang sesuai.
           </p>
         </BlurReveal>
 
@@ -123,7 +123,7 @@ export default function AnalisisLahanPage() {
         <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(48,48,48,0.16)] pb-5">
             <p className="text-xs uppercase tracking-[0.12em] text-[#5C584F]">
-              Isi Contoh Lahan di Cangkringan:
+              Preset Data Lahan Cangkringan:
             </p>
             <div className="flex flex-wrap gap-2">
               {PRESETS.map((p) => (
@@ -250,7 +250,7 @@ export default function AnalisisLahanPage() {
               className="btn-drs-primary w-full sm:w-auto sm:px-8"
             >
               <Sprout className="h-4 w-4" />
-              <span>{loading ? "Sedang Mengecek..." : "Cek Lahan Sekarang"}</span>
+              <span>{loading ? "Menganalisis..." : "Analisis Lahan"}</span>
             </button>
           </form>
         </section>
@@ -307,7 +307,7 @@ export default function AnalisisLahanPage() {
                   className="h-48 w-full object-cover"
                 />
                 <div className="p-6 md:p-8">
-                  <p className="eyebrow-tag">Angka Rata-rata &amp; Saran Tanah</p>
+                  <p className="eyebrow-tag">Rata-rata Kelompok &amp; Diagnosis Tanah</p>
                   <div className="mt-4 grid grid-cols-2 border-t border-[rgba(48,48,48,0.18)]">
                     {[
                       ["Ketinggian Rata-rata", `${result.exploratory_segment.nearest_centroid.elevation_m} m`],
@@ -352,7 +352,7 @@ export default function AnalisisLahanPage() {
             {/* Editorial Commodity Suitability Rows */}
             <section>
               <p className="eyebrow-tag">
-                Tanaman yang Paling Cocok (Luas {result.input.area_ha} ha)
+                Rekomendasi Komoditas (Luas {result.input.area_ha} ha)
               </p>
               <div className="mt-4 border-t border-[rgba(48,48,48,0.2)]">
                 {result.commodity_suitability.map((crop) => (

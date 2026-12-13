@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import uuid
 from typing import Any
@@ -11,6 +12,8 @@ from openai import OpenAI
 
 from packages.rag.retriever import get_retriever
 from packages.rag.tools import OPENAI_TOOLS, execute_tool, heuristic_tool_dispatch
+
+logger = logging.getLogger(__name__)
 
 OUT_OF_SCOPE_MESSAGE = (
     "Maaf, pertanyaan tersebut tidak tersedia di basis pengetahuan TaniCerdas Cangkringan. "
@@ -45,15 +48,18 @@ def _build_fallback_answer(
     parts: list[str] = []
 
     # Explicit guardrail responses for forbidden claims
-    if any(w in q_lower for w in ("prediksi hasil panen", "prediksikan hasil panen", "berapa ton panen")):
+    asked_yield_guard = any(w in q_lower for w in ("prediksi hasil panen", "prediksikan hasil panen", "berapa ton panen"))
+    asked_profit_guard = any(w in q_lower for w in ("untung", "laba", "pendapatan", "harga jual"))
+
+    if asked_yield_guard:
         parts.append(
             "TaniCerdas tidak membuat prediksi hasil panen karena hasil uji pada ML_Dataset (300 baris) "
-            "memberikan R2 negatif (Linear Regression -0,1301 dan Random Forest -0,0756), yang berarti lebih buruk dari tebakan rata-rata. "
+            "memberikan R2 sangat rendah dan negatif (Linear Regression 0,0071 dan Random Forest -0,0756), yang berarti tidak layak memprediksi tonase. "
             "Sebagai gantinya, Anda dapat memakai acuan produktivitas padi riil BPS sebesar 4,635 ton/ha di Kalkulator Biaya. [Audit ML_Dataset & BPS]"
         )
-        citations.append({"source": "harga_acuan_bps.md", "detail": "Penolakan prediksi yield (R2 < 0)"})
+        citations.append({"source": "harga_acuan_bps.md", "detail": "Penolakan prediksi yield (R2 <= 0,0071)"})
 
-    if any(w in q_lower for w in ("untung", "laba", "pendapatan")) and "biaya" not in q_lower:
+    if asked_profit_guard:
         parts.append(
             "Sistem tidak menghitung estimasi pendapatan/laba dari Price_Data Vinix karena rata-rata harganya "
             "tidak realistis (Rp 41.827-Rp 52.082/kg). Sebagai acuan resmi, gunakan harga gabah 2025 BPS Rp 7.081/kg, "
@@ -79,14 +85,42 @@ def _build_fallback_answer(
             missing = res.get("missing_features", [])
             missing_txt = f" (parameter belum diisi: {', '.join(missing)})" if missing else ""
             diag_txt = "; ".join(f"{d['status']}: {d['recommendation']}" for d in res.get("soil_diagnosis", [])[:2])
+            ood_list = res.get("ood_warnings", [])
+            ood_txt = f" Peringatan sebaran: {ood_list[0]}" if ood_list else ""
             parts.append(
                 f"Secara indikatif, profil lahan Anda paling mendekati **Segmen {seg['id']} — {seg['name']}**{missing_txt}. "
-                f"Catatan tanah: {diag_txt}. "
-                f"Segmen bersifat eksploratif (silhouette 0,2233); lengkapi seluruh input di halaman Cek Lahan untuk analisis penuh. [Profil Segmen]"
+                f"Catatan tanah: {diag_txt}.{ood_txt} "
+                f"Segmen bersifat eksploratif (silhouette 0,2233); lengkapi seluruh input di halaman Analisis Lahan untuk pemetaan penuh. [Profil Segmen]"
             )
             citations.append({"source": "Profil Segmen", "detail": f"Segmen {seg['id']} (eksploratif)"})
         elif name == "get_region_or_pest_summary":
-            if "pest_summary" in res:
+            if "weather_summary" in res:
+                ws = res["weather_summary"]
+                monthly = ws.get("monthly", [])
+                dry_m = min(monthly, key=lambda m: m["mean_rainfall_mm"]) if monthly else None
+                wet_m = max(monthly, key=lambda m: m["mean_rainfall_mm"]) if monthly else None
+                extremes = (
+                    f" Bulan paling basah rata-rata {wet_m['label']} ({wet_m['mean_rainfall_mm']} mm) "
+                    f"dan terendah {dry_m['label']} ({dry_m['mean_rainfall_mm']} mm)."
+                    if dry_m and wet_m
+                    else ""
+                )
+                total_months = ws.get("total_months", 60)
+                parts.append(
+                    f"Data klimatologi Cangkringan ({total_months} bulan) menunjukkan rata-rata curah hujan "
+                    f"**{ws['rainfall_mean_mm']} mm/bulan**, suhu {ws['temperature_min_c']}-{ws['temperature_max_c']} °C, "
+                    f"dan kelembapan {ws['humidity_min_pct']}-{ws['humidity_max_pct']}%.{extremes} [Weather_Data]"
+                )
+                citations.append({"source": "Weather_Data", "detail": f"Klimatologi {total_months} bulan"})
+            elif "official_bps_benchmarks" in res and not asked_profit_guard and not asked_yield_guard:
+                bm = res["official_bps_benchmarks"]
+                parts.append(
+                    f"Acuan resmi BPS/Bapanas 2025: rata-rata harga gabah **{_format_rp(bm['rata_rata_harga_gabah_2025_rp_kg'])}/kg**, "
+                    f"HPP GKP **{_format_rp(bm['hpp_gkp_rp_kg'])}/kg**, HPP Jagung **{_format_rp(bm['hpp_jagung_rp_kg'])}/kg**, "
+                    f"dan produktivitas padi riil **{bm['produktivitas_padi_riil_ton_ha']} ton/ha**. [BPS/Bapanas]"
+                )
+                citations.append({"source": "harga_acuan_bps.md", "detail": "Acuan harga resmi BPS/Bapanas"})
+            elif "pest_summary" in res:
                 ps = res["pest_summary"]
                 parts.append(
                     f"Hama yang paling sering tercatat di Cangkringan adalah **Wereng ({ps['counts_by_pest'].get('Wereng', 12)} dari {ps['total_records']} baris)**. "
@@ -108,7 +142,7 @@ def _build_fallback_answer(
                 low_ndvi = min(regs, key=lambda r: r["mean_ndvi"])
                 high_ndvi = max(regs, key=lambda r: r["mean_ndvi"])
                 parts.append(
-                    f"Di antara 5 kalurahan Cangkringan, **Wukirsari** memiliki porsi irigasi tadah hujan tertinggi "
+                    f"Di antara 5 kalurahan Cangkringan, **{top_rainfed['desa']}** memiliki porsi irigasi tadah hujan tertinggi "
                     f"({top_rainfed['irrigation_counts'].get('Tadah Hujan', 0)}/{top_rainfed['farm_count']} lahan), "
                     f"**{low_ndvi['desa']}** memiliki NDVI terendah ({low_ndvi['mean_ndvi']}), dan "
                     f"**{high_ndvi['desa']}** memiliki NDVI tertinggi ({high_ndvi['mean_ndvi']}). [Land_Data & GIS_Data]"
@@ -231,7 +265,8 @@ def answer_question(
     try:
         answer, tools_used, citations = _call_llm_with_tools(question, hist, land_context, chunks)
         mode = "llm"
-    except Exception:
+    except Exception as exc:
+        logger.warning("LLM mode tidak tersedia, beralih ke fallback deterministik: %s", exc)
         dispatched = heuristic_tool_dispatch(question, hist)
         answer, citations = _build_fallback_answer(question, chunks, dispatched)
         tools_used = [d["name"] for d in dispatched]

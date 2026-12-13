@@ -24,7 +24,7 @@ const SPACE_TABS = [
       { k: "Kehijauan (NDVI)", v: "0,694" },
     ],
     ctaHref: "/analisis-lahan",
-    ctaLabel: "Cek Lahan Anda",
+    ctaLabel: "Analisis Lahan",
   },
   {
     id: "seg-b",
@@ -33,7 +33,7 @@ const SPACE_TABS = [
     image: "/images/segmen-b-salak.jpg",
     imageAlt: "Kebun Salak Pondoh rapat di tanah vulkanik lereng Merapi",
     description:
-      "Berada lebih tinggi (rata-rata 764 m) dengan kandungan organik tertinggi (2,66%) dan tanaman paling rimbun (NDVI 0,774), namun tanahnya agak masam (pH 5,94). Sangat pas untuk Salak Pondoh dan kebun lereng.",
+      "Berada pada ketinggian lebih tinggi (rata-rata 764 m) dengan bahan organik tertinggi (2,66%) dan kerapatan vegetasi tertinggi (NDVI 0,774), serta pH agak masam (5,94). Sesuai untuk Salak Pondoh dan perkebunan lereng.",
     metrics: [
       { k: "Ketinggian Rata-rata", v: "763,9 m" },
       { k: "pH Tanah", v: "5,94" },
@@ -41,7 +41,7 @@ const SPACE_TABS = [
       { k: "Kehijauan (NDVI)", v: "0,774" },
     ],
     ctaHref: "/analisis-lahan",
-    ctaLabel: "Cek Lahan Lereng Atas",
+    ctaLabel: "Analisis Lereng Atas",
   },
   {
     id: "seg-c",
@@ -50,7 +50,7 @@ const SPACE_TABS = [
     image: "/images/segmen-c-palawija.jpg",
     imageAlt: "Lahan kering terasering dengan mulsa jerami dan tanaman jagung cabai",
     description:
-      "Berada di lereng lebih rendah (rata-rata 553 m) dengan tutupan tanaman paling jarang (NDVI 0,577) dan pH 5,97. Sebaiknya ditambah kompos atau pupuk organik untuk menjaga kelembapan tanah.",
+      "Berada pada ketinggian lebih rendah (rata-rata 553 m) dengan tutupan vegetasi paling jarang (NDVI 0,577) dan pH 5,97. Disarankan penambahan kompos atau bahan organik untuk menjaga kelembapan tanah.",
     metrics: [
       { k: "Ketinggian Rata-rata", v: "553,3 m" },
       { k: "pH Tanah", v: "5,97" },
@@ -58,7 +58,7 @@ const SPACE_TABS = [
       { k: "Kehijauan (NDVI)", v: "0,577" },
     ],
     ctaHref: "/analisis-lahan",
-    ctaLabel: "Cek Kebutuhan Tanah",
+    ctaLabel: "Analisis Lahan",
   },
   {
     id: "kalurahan",
@@ -87,7 +87,7 @@ const FEATURED_CROPS = [
     image: "/images/segmen-a-padi.jpg",
     imageAlt: "Hamparan sawah padi beririgasi di lereng Merapi",
     summary:
-      "Biaya tenaga kerjanya paling besar (lebih dari separuh modal per hektar). Paling baik ditanam jika pengairan lancar, serta rutin mengecek pangkal batang dari hama Wereng.",
+      "Komponen tenaga kerja mencapai lebih dari separuh total biaya per hektar. Sesuai untuk lahan dengan irigasi lancar dengan pemantauan rutin terhadap hama Wereng.",
   },
   {
     name: "Salak Pondoh",
@@ -96,7 +96,7 @@ const FEATURED_CROPS = [
     image: "/images/segmen-b-salak.jpg",
     imageAlt: "Rumpun Salak Pondoh Sleman dengan tandan buah di tanah vulkanik",
     summary:
-      "Tanaman andalan lereng Merapi dengan biaya tanam per hektar paling hemat di catatan kami. Tumbuh subur di tanah agak masam (pH 5,5–6,5) dengan tambahan pupuk kandang atau kompos.",
+      "Komoditas unggulan lereng Merapi dengan biaya produksi per hektar terendah pada dataset. Tumbuh baik pada tanah agak masam (pH 5,5–6,5) dengan tambahan bahan organik.",
   },
   {
     name: "Jagung & Sayuran",
@@ -105,7 +105,7 @@ const FEATURED_CROPS = [
     image: "/images/crop-hortikultura.jpg",
     imageAlt: "Hasil panen bawang merah, cabai merah, dan kompos organik di keranjang bambu",
     summary:
-      "Pilihan bagus untuk selingan tanam: Jagung (Rp 11,01 jt/ha), Bawang Merah (Rp 10,31 jt/ha), Cabai Merah (Rp 10,28 jt/ha), dan Tomat (Rp 9,85 jt/ha) sesuai ketinggian dan musim.",
+      "Alternatif rotasi tanaman: Jagung (Rp 11,01 jt/ha), Bawang Merah (Rp 10,31 jt/ha), Cabai Merah (Rp 10,28 jt/ha), dan Tomat (Rp 9,85 jt/ha) sesuai ketinggian dan musim.",
   },
 ];
 
@@ -130,16 +130,16 @@ export default function HomePage() {
             <BlurReveal>
               <p className="eyebrow-tag">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#303030]" />
-                <span>Kenapa TaniCerdas Dibuat?</span>
+                <span>Tentang Platform</span>
               </p>
               <p className="mt-6 font-serif text-3xl font-light leading-[1.22] text-[#303030] md:text-[42px]">
-                Petani di lereng Merapi butuh satu tempat bertanya yang praktis
-                dan ramah — memadukan catatan 100 lahan Cangkringan, rincian
-                modal tanam, serta penjelasan yang jujur apa adanya.
+                Platform informasi pertanian untuk Kecamatan Cangkringan yang
+                menyajikan data 100 lahan sampel, kalkulator biaya usaha tani,
+                serta batasan analisis secara terbuka.
               </p>
               <div className="mt-8">
                 <Link href="/metodologi" className="btn-drs-dashed">
-                  Lihat Sumber Data
+                  Lihat Metodologi Data
                 </Link>
               </div>
             </BlurReveal>
@@ -153,14 +153,14 @@ export default function HomePage() {
           <BlurReveal className="text-center">
             <p className="eyebrow-tag">
               <span className="h-1.5 w-1.5 rounded-full bg-[#303030]" />
-              <span>Gambaran Lapangan</span>
+              <span>Profil Wilayah</span>
             </p>
             <h2 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-5xl">
-              Tiga Kondisi Lahan Merapi
+              Karakteristik Lahan Cangkringan
             </h2>
             <p className="mx-auto mt-3 max-w-lg text-sm text-[#5C584F]">
-              Mulai dari sawah beririgasi lancar, kebun Salak Pondoh di lereng
-              atas, sampai lahan tadah hujan di lima kalurahan Cangkringan.
+              Gambaran kondisi lahan di lima kalurahan berdasarkan sistem irigasi,
+              ketinggian tempat, dan tutupan vegetasi.
             </p>
           </BlurReveal>
 
@@ -307,8 +307,8 @@ export default function HomePage() {
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                 <p className="max-w-xs text-xs text-[#5C584F]">
-                  Pengelompokan lahan ini bersifat gambaran awal untuk membantu
-                  diskusi, bukan kepastian mutlak.
+                  Segmentasi lahan bersifat analisis awal untuk membantu
+                  perencanaan, bukan hasil uji laboratorium.
                 </p>
                 <Link href={currentTab.ctaHref} className="btn-drs-primary">
                   {currentTab.ctaLabel}
@@ -330,15 +330,15 @@ export default function HomePage() {
               <div>
                 <p className="eyebrow-tag">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-                  <span>Tanya Jawab Seputar Tani</span>
+                  <span>Asisten Konsultasi</span>
                 </p>
                 <h2 className="mt-3 font-serif text-4xl font-light uppercase tracking-tight text-[#303030] md:text-5xl">
-                  Tanya Asisten TaniCerdas
+                  Konsultasi Pertanian
                 </h2>
               </div>
               <p className="max-w-md text-sm text-[#5C584F]">
-                Semua hitungan biaya, info lahan, dan harga acuan diambil dari
-                catatan data asli sehingga jawabannya jelas dan tidak mengarang.
+                Seluruh perhitungan biaya, profil lahan, dan harga acuan diambil
+                langsung dari dataset lokal dan referensi resmi.
               </p>
             </div>
           </BlurReveal>
@@ -396,7 +396,7 @@ export default function HomePage() {
                         Hitung Biaya
                       </Link>
                       <Link href="/analisis-lahan" className="btn-drs-dashed">
-                        Cek Kecocokan
+                        Analisis Kesesuaian
                       </Link>
                     </div>
                   </div>
@@ -438,19 +438,19 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 border-t border-[rgba(48,48,48,0.2)] md:grid-cols-3">
           {[
             {
-              eyebrow: "JUJUR PADA DATA",
-              title: "Apa Adanya, Tidak Mengada-ada",
-              text: "Kami tidak menampilkan tebakan hasil panen atau keuntungan karena data uji belum akurat dan data harga simulasi tidak masuk akal.",
+              eyebrow: "TRANSPARANSI DATA",
+              title: "Validasi dan Audit Model",
+              text: "Prediksi hasil panen dan harga simulasi tidak ditampilkan karena hasil evaluasi menunjukkan data belum cukup akurat dan harga acuan simulasi tidak realistis.",
             },
             {
-              eyebrow: "KENAL TANAH SENDIRI",
-              title: "Sesuai Kondisi Lereng Merapi",
-              text: "Pengelompokan lahan hanya melihat ketinggian, pH, bahan organik, dan kehijauan tanaman di 5 kalurahan agar lebih masuk akal untuk petani.",
+              eyebrow: "KONDISI LOKAL",
+              title: "Sesuai Karakteristik Cangkringan",
+              text: "Pengelompokan lahan menggunakan parameter ketinggian, pH tanah, bahan organik, dan indeks vegetasi (NDVI) pada 100 lahan di 5 kalurahan.",
             },
             {
-              eyebrow: "MUDAH DIHITUNG",
-              title: "Rencana Modal yang Jelas",
-              text: "Setiap hasil cek lahan langsung terhubung ke hitung biaya sesuai luas sawah Anda, lengkap dengan tombol bagikan ke WhatsApp.",
+              eyebrow: "ESTIMASI BIAYA",
+              title: "Perhitungan RAB Terstruktur",
+              text: "Hasil analisis lahan terhubung langsung ke kalkulator biaya sesuai luas lahan, dilengkapi opsi berbagi ringkasan ke WhatsApp.",
             },
           ].map((col, idx) => (
             <BlurReveal
@@ -491,11 +491,11 @@ export default function HomePage() {
 
         <div className="relative z-10 mx-auto max-w-5xl">
           <BlurReveal className="text-center">
-            <p className="eyebrow-tag-light">Keterbukaan Sistem</p>
+            <p className="eyebrow-tag-light">Batasan Sistem</p>
             <h2 className="mt-4 font-serif text-4xl font-light uppercase leading-tight text-[#F2EADA] md:text-6xl">
-              Jelas Sumbernya,
+              Sumber Data &amp;
               <br />
-              Jujur Keterbatasannya
+              Batasan Analisis
             </h2>
           </BlurReveal>
 
@@ -503,21 +503,21 @@ export default function HomePage() {
             {[
               {
                 align: "left",
-                eyebrow: "KELOMPOK LAHAN AWAL",
-                title: "Bukan Pengganti Uji Lab",
-                text: "Kelompok lahan membantu memberi gambaran cepat, lengkap dengan peringatan otomatis bila angka yang Anda masukkan berbeda jauh dari kondisi umum di Cangkringan.",
+                eyebrow: "SEGMENTASI LAHAN",
+                title: "Analisis Eksploratif Awal",
+                text: "Pengelompokan lahan berfungsi sebagai gambaran awal, dilengkapi peringatan otomatis apabila nilai input berada di luar sebaran data Cangkringan.",
               },
               {
                 align: "right",
-                eyebrow: "CATATAN HAMA MASIH SEDIKIT",
-                title: "Baru Ada 30 Catatan",
-                text: "Wereng paling sering muncul (12 dari 30 catatan). Karena datanya masih sedikit, tetap lakukan pengecekan rutin langsung di sawah bersama PPL.",
+                eyebrow: "DATA HAMA TERBATAS",
+                title: "Cakupan 30 Catatan Lapangan",
+                text: "Hama Wereng tercatat paling sering muncul (12 dari 30 catatan). Karena jumlah sampel masih terbatas, tetap lakukan pemantauan lapangan bersama PPL.",
               },
               {
                 align: "left",
-                eyebrow: "HARGA PEMBANDING RESMI",
+                eyebrow: "REFERENSI HARGA RESMI",
                 title: "Acuan BPS & Pemerintah",
-                text: "Kami memakai acuan resmi harga gabah 2025 Rp 7.081/kg, HPP gabah Rp 6.500/kg, HPP jagung Rp 5.500/kg, serta rata-rata panen padi 4,635 ton/ha.",
+                text: "Menggunakan acuan resmi harga gabah 2025 Rp 7.081/kg, HPP gabah Rp 6.500/kg, HPP jagung Rp 5.500/kg, serta rata-rata produktivitas padi 4,635 ton/ha.",
               },
             ].map((beat) => (
               <BlurReveal
@@ -543,18 +543,18 @@ export default function HomePage() {
       <section className="bg-[#DFD7C9] px-5 pt-24 pb-16 text-center md:px-10 md:pt-32">
         <BlurReveal className="mx-auto max-w-xl">
           <h2 className="font-serif text-4xl font-light uppercase leading-[1.08] text-[#303030] md:text-6xl">
-            Siap Merencanakan Musim Tanam?
+            Mulai Analisis &amp; Perhitungan Biaya
           </h2>
           <p className="mt-5 text-sm leading-relaxed text-[#5C584F]">
-            Cek dulu kondisi pH dan ketinggian lahan Anda, atau hitung perkiraan
-            modal tanam sebelum mulai menggarap sawah.
+            Periksa kesesuaian kondisi lahan berdasarkan pH dan ketinggian, atau
+            hitung estimasi kebutuhan biaya usaha tani.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/analisis-lahan" className="btn-drs-primary">
-              Cek Lahan Saya
+              Analisis Lahan
             </Link>
             <Link href="/kalkulator-biaya" className="btn-drs-dashed">
-              Hitung Biaya Tanam
+              Kalkulator Biaya
             </Link>
           </div>
         </BlurReveal>

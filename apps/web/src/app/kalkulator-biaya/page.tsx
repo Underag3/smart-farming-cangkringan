@@ -46,16 +46,29 @@ function KalkulatorBiayaContent() {
     const yieldNum =
       useBep && Number(targetYield) > 0 ? Number(targetYield) : null;
     setError(null);
-    api
-      .estimateCost({
-        commodity,
-        area_ha: areaHa,
-        target_yield_ton_per_ha: yieldNum,
-      })
-      .then(setEstimate)
-      .catch((err) =>
-        setError(err instanceof Error ? err.message : "Gagal menghitung biaya.")
-      );
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      api
+        .estimateCost(
+          {
+            commodity,
+            area_ha: areaHa,
+            target_yield_ton_per_ha: yieldNum,
+          },
+          controller.signal
+        )
+        .then(setEstimate)
+        .catch((err) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setError(err instanceof Error ? err.message : "Gagal menghitung biaya.");
+        });
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
   }, [commodity, areaInput, unit, targetYield, useBep]);
 
   const cropImage =
@@ -71,15 +84,15 @@ function KalkulatorBiayaContent() {
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-            <span>Hitung Modal Tanam</span>
+            <span>Estimasi Biaya Usaha Tani</span>
           </p>
           <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
             Kalkulator Biaya Usaha Tani
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
-            Hitung perkiraan biaya benih, pupuk, pestisida, dan tenaga kerja
-            sesuai luas lahan Anda sendiri, tanpa memakai harga jual yang
-            tidak masuk akal.
+            Hitung estimasi kebutuhan biaya benih, pupuk, pestisida, dan tenaga
+            kerja sesuai luas lahan, tanpa menggunakan asumsi harga jual
+            simulasi.
           </p>
         </BlurReveal>
 
@@ -88,7 +101,7 @@ function KalkulatorBiayaContent() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#5C584F]">
-                Pilih Tanaman
+                Komoditas
               </span>
               <select
                 value={commodity}
@@ -174,7 +187,7 @@ function KalkulatorBiayaContent() {
                   onChange={(e) => setUseBep(e.target.checked)}
                   className="h-4 w-4 accent-[#20462B]"
                 />
-                <span>Hitung harga jual minimal agar balik modal</span>
+                <span>Hitung titik impas harga jual (Break-Even Price)</span>
               </label>
               {useBep && (
                 <div className="flex flex-wrap items-center gap-3">
@@ -183,7 +196,7 @@ function KalkulatorBiayaContent() {
                     step="0.01"
                     value={targetYield}
                     onChange={(e) => setTargetYield(e.target.value)}
-                    aria-label="Perkiraan hasil panen ton per hektar"
+                    aria-label="Target hasil panen ton per hektar"
                     className="min-h-[44px] w-44 rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3 text-base"
                   />
                   <span className="text-xs text-[#5C584F]">ton / ha</span>
@@ -199,7 +212,7 @@ function KalkulatorBiayaContent() {
               }}
               className="btn-drs-dashed min-h-[40px] px-3.5 py-2 text-xs"
             >
-              Pakai Contoh Hasil Padi BPS (4,635 t/ha)
+              Gunakan Acuan Padi BPS (4,635 t/ha)
             </button>
           </div>
 
@@ -239,7 +252,7 @@ function KalkulatorBiayaContent() {
                   <div className="mt-8 border-t border-[#F2EADA]/15 pt-5">
                     <div className="flex items-center gap-2 text-xs uppercase tracking-[0.1em] text-[#ADB19F]">
                       <Calculator className="h-3.5 w-3.5" />
-                      <span>Minimal Harga Jual agar Balik Modal</span>
+                      <span>Titik Impas Harga Jual</span>
                     </div>
                     <p className="mt-2 font-serif text-3xl font-light text-[#F2EADA]">
                       {formatRupiah(
@@ -273,7 +286,7 @@ function KalkulatorBiayaContent() {
 
             <div className="flex flex-col justify-between rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-8">
               <div>
-                <p className="eyebrow-tag">Rincian Biaya per Keperluan</p>
+                <p className="eyebrow-tag">Rincian Komponen Biaya</p>
                 <div className="mt-5 space-y-4">
                   {[
                     {
@@ -339,7 +352,7 @@ function KalkulatorBiayaContent() {
         {/* 6-Commodity Architectural Grid */}
         {costs.length > 0 && (
           <section>
-            <p className="eyebrow-tag">Daftar Biaya 6 Tanaman per 1 Hektar</p>
+            <p className="eyebrow-tag">Acuan Biaya 6 Komoditas per Hektar</p>
             <div className="mt-4 grid grid-cols-1 border-t border-[rgba(48,48,48,0.2)] sm:grid-cols-2 lg:grid-cols-3">
               {costs.map((item) => (
                 <div
@@ -369,8 +382,8 @@ function KalkulatorBiayaContent() {
         )}
 
         <DisclaimerBanner
-          title="Kenapa Perkiraan Untung Tidak Dihitung Otomatis?"
-          message="Data harga jual di dataset latihan nilainya terlalu tinggi dan tidak wajar (Rp 41.827–Rp 52.082/kg), sehingga tidak kami pakai. Silakan bandingkan dengan harga pasar di daerah Anda atau harga acuan resmi BPS di atas."
+          title="Mengapa Estimasi Laba Tidak Dihitung Otomatis?"
+          message="Data harga jual pada dataset latihan berada di kisaran yang tidak realistis (Rp 41.827–Rp 52.082/kg), sehingga tidak digunakan dalam perhitungan. Gunakan perbandingan harga pasar setempat atau acuan resmi BPS di atas."
         />
       </div>
     </div>

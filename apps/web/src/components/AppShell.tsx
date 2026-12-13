@@ -8,11 +8,11 @@ import { api } from "@/lib/api";
 import type { HealthResponse } from "@/lib/types";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Beranda & Tanya", num: "1" },
-  { href: "/analisis-lahan", label: "Cek Lahan", num: "2" },
-  { href: "/kalkulator-biaya", label: "Hitung Biaya", num: "3" },
+  { href: "/", label: "Beranda", num: "1" },
+  { href: "/analisis-lahan", label: "Analisis Lahan", num: "2" },
+  { href: "/kalkulator-biaya", label: "Kalkulator Biaya", num: "3" },
   { href: "/peta-kalurahan", label: "Peta Kalurahan", num: "4" },
-  { href: "/metodologi", label: "Info Data", num: "5" },
+  { href: "/metodologi", label: "Metodologi", num: "5" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -60,32 +60,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-stone text-ink">
       {/* Sticky Architectural Header */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(48,48,48,0.18)] bg-[#F2EADA]">
+      <header className="sticky top-0 z-40 border-b border-[rgba(48,48,48,0.18)] bg-[#F2EADA] font-serif">
         {/* Desktop 5-cell horizontal hairline grid */}
         <div className="hidden md:grid md:grid-cols-[220px_190px_1fr_180px_170px] md:h-[50px]">
           <Link
             href="/"
-            className="flex items-center px-5 font-serif text-lg tracking-tight text-[#303030] border-r border-[rgba(48,48,48,0.16)] hover:text-[#20462B]"
+            className="flex items-center px-5 text-lg font-medium tracking-tight text-[#303030] border-r border-[rgba(48,48,48,0.16)] transition-colors hover:text-[#20462B]"
           >
             TaniCerdas
           </Link>
 
-          <div className="flex flex-col justify-center px-4 text-[11px] leading-tight text-[#5C584F] border-r border-[rgba(48,48,48,0.16)]">
-            <span className="font-medium text-[#303030]">Lereng Merapi</span>
+          <div className="flex flex-col justify-center px-4 text-[13px] font-medium leading-tight text-[#5C584F] border-r border-[rgba(48,48,48,0.16)]">
+            <span className="text-[#303030]">Lereng Merapi</span>
             <span>
               {offline
-                ? "Sedang Offline"
+                ? "Backend Offline"
                 : health
                   ? health.llm_configured
-                    ? "100 Lahan · Asisten Aktif"
-                    : "100 Lahan · Siap Dipakai"
+                    ? "100 Lahan · LLM Aktif"
+                    : "100 Lahan · Mode Lokal"
                   : "100 Lahan · Cangkringan"}
             </span>
           </div>
 
           <nav
             aria-label="Navigasi desktop"
-            className="flex items-center gap-6 px-6 text-[13px] font-medium text-[#5C584F] border-r border-[rgba(48,48,48,0.16)]"
+            className="flex items-center gap-6 px-6 text-[15px] font-medium text-[#5C584F] border-r border-[rgba(48,48,48,0.16)]"
           >
             {NAV_ITEMS.filter((i) => i.href !== "/analisis-lahan").map((item) => {
               const active = pathname === item.href;
@@ -93,11 +93,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`transition-colors hover:text-[#20462B] ${
+                  className={`inline-flex items-center transition-colors hover:text-[#20462B] ${
                     active ? "text-[#20462B] underline underline-offset-4" : ""
                   }`}
                 >
-                  {item.label === "Beranda & Tanya" ? "Tanya Tani" : item.label}
+                  {item.label}
                 </Link>
               );
             })}
@@ -105,16 +105,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <Link
             href="/analisis-lahan"
-            className="flex items-center justify-center bg-[#1A3822] text-[13px] font-medium tracking-wide text-[#F2EADA] transition-colors hover:bg-[#20462B]"
+            className="flex items-center justify-center bg-[#1A3822] text-[15px] font-medium text-[#F2EADA] transition-colors hover:bg-[#20462B]"
           >
-            Cek Lahan
+            Analisis Lahan
           </Link>
 
           <Link
             href="/#tanya-tani"
-            className="flex items-center justify-center border-l border-[rgba(48,48,48,0.16)] text-[13px] font-medium text-[#303030] transition-colors hover:bg-[#DFD7C9]/50"
+            className="flex items-center justify-center border-l border-[rgba(48,48,48,0.16)] text-[15px] font-medium text-[#303030] transition-colors hover:bg-[#DFD7C9]/50"
           >
-            Tanya Asisten
+            Konsultasi
           </Link>
         </div>
 
@@ -131,16 +131,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <Link
             href="/"
-            className="font-serif text-lg tracking-tight text-[#303030]"
+            className="flex items-center text-lg font-medium tracking-tight text-[#303030]"
           >
-            TaniCerdas Cangkringan
+            TaniCerdas
           </Link>
 
           <Link
             href="/analisis-lahan"
-            className="flex items-center text-[13px] font-medium text-[#303030] hover:text-[#20462B]"
+            className="flex items-center text-[15px] font-medium text-[#303030] hover:text-[#20462B]"
           >
-            Cek Lahan
+            Analisis Lahan
           </Link>
         </div>
       </header>
@@ -178,10 +178,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p>Status Layanan</p>
                 <p className="mt-0.5 text-[#F2EADA]">
                   {offline
-                    ? "Sedang Offline"
+                    ? "Backend Offline"
                     : health?.llm_configured
-                      ? "Asisten Pintar Aktif"
-                      : "Siap Dipakai"}
+                      ? "LLM Aktif"
+                      : "Mode Lokal"}
                 </p>
               </div>
               <div className="grid grid-cols-2 border-t border-[#F2EADA]/15">
@@ -190,14 +190,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setDrawerOpen(false)}
                   className="flex min-h-[54px] items-center justify-center bg-[#F2EADA] text-sm font-medium text-[#303030]"
                 >
-                  Tanya Tani
+                  Konsultasi
                 </Link>
                 <Link
                   href="/analisis-lahan"
                   onClick={() => setDrawerOpen(false)}
                   className="flex min-h-[54px] items-center justify-center bg-[#1A3822] text-sm font-medium text-[#F2EADA]"
                 >
-                  Cek Lahan
+                  Analisis Lahan
                 </Link>
               </div>
             </div>
@@ -221,9 +221,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
             {/* Col 1: Quick Ask Box */}
             <div className="md:col-span-5">
-              <p className="eyebrow-tag-light">Tanya Cepat</p>
+              <p className="eyebrow-tag-light">Pertanyaan Cepat</p>
               <h2 className="mt-4 max-w-sm font-serif text-3xl font-light leading-snug text-[#F2EADA]">
-                Mau tanya soal tanam atau biaya di Cangkringan?
+                Cari informasi lahan atau biaya tanam di Cangkringan
               </h2>
               <form
                 onSubmit={handleFooterAsk}
@@ -233,7 +233,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="text"
                   value={quickQuery}
                   onChange={(e) => setQuickQuery(e.target.value)}
-                  placeholder="Mis. biaya tanam salak 0,4 hektar..."
+                  placeholder="Contoh: biaya tanam salak 0,4 hektar"
                   className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-[#F2EADA] placeholder:text-[#ADB19F] focus:outline-none"
                 />
                 <button
@@ -258,10 +258,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="text-[#ADB19F]">Mohammad Tyas Subianto</p>
               </div>
               <div>
-                <p className="text-xs text-[#ADB19F]">Komitmen Kami</p>
+                <p className="text-xs text-[#ADB19F]">Standar Data</p>
                 <p className="mt-1 text-[#ADB19F]">
-                  Tidak menyimpan data pribadi · Hitungan jelas · Pakai acuan
-                  resmi BPS
+                  Tanpa pelacakan · Perhitungan transparan · Acuan resmi BPS
                 </p>
               </div>
             </div>

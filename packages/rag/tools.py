@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from typing import Any
 
@@ -101,7 +102,8 @@ def _get_region_or_pest_summary(desa: str | None = None, topic: str | None = Non
                 "Price_Data (Rp 41.827-52.082/kg) tidak realistis dan dilarang dipakai menghitung pendapatan."
             ),
             "yield_rejection_note": (
-                "Prediksi hasil panen ditolak karena model pada ML_Dataset memberi R2 negatif (-0,130 dan -0,076)."
+                "Prediksi hasil panen ditolak karena uji pada ML_Dataset menghasilkan R2 sangat rendah dan negatif "
+                "(Linear Regression R2 0,0071 dan Random Forest R2 -0,0756)."
             ),
         }
     if topic == "regions":
@@ -130,13 +132,24 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
                 ),
             )
         if name == "analyze_land_partial":
+            elev_raw = arguments.get("elevation_m")
+            ph_raw = arguments.get("soil_ph")
+            oc_raw = arguments.get("organic_carbon")
+            ndvi_raw = arguments.get("ndvi")
+
+            def _checked(val: Any, lo: float, hi: float, label: str) -> float | None:
+                if val is None:
+                    return None
+                num = float(val)
+                if not math.isfinite(num) or num < lo or num > hi:
+                    raise ValueError(f"{label} harus berupa angka antara {lo} dan {hi}.")
+                return num
+
             return analyze_land_partial(
-                elevation_m=float(arguments["elevation_m"]) if arguments.get("elevation_m") is not None else None,
-                soil_ph=float(arguments["soil_ph"]) if arguments.get("soil_ph") is not None else None,
-                organic_carbon=(
-                    float(arguments["organic_carbon"]) if arguments.get("organic_carbon") is not None else None
-                ),
-                ndvi=float(arguments["ndvi"]) if arguments.get("ndvi") is not None else None,
+                elevation_m=_checked(elev_raw, 0.0, 3000.0, "elevation_m"),
+                soil_ph=_checked(ph_raw, 0.0, 14.0, "soil_ph"),
+                organic_carbon=_checked(oc_raw, 0.0, 20.0, "organic_carbon"),
+                ndvi=_checked(ndvi_raw, -1.0, 1.0, "ndvi"),
                 irrigation=arguments.get("irrigation"),
             )
         if name == "get_region_or_pest_summary":
@@ -168,6 +181,16 @@ def _detect_commodity_in_text(text: str) -> str | None:
     return None
 
 
+def _extract_area_ha(text: str) -> float | None:
+    ha_val = _extract_number(r"(\d+(?:[.,]\d+)?)\s*(?:ha|hektar)\b", text)
+    if ha_val is not None:
+        return ha_val
+    m2_val = _extract_number(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|meter\s*persegi)\b", text)
+    if m2_val is not None:
+        return round(m2_val / 10000.0, 4)
+    return None
+
+
 def heuristic_tool_dispatch(
     question: str,
     history: list[dict[str, str]] | None = None,
@@ -176,10 +199,13 @@ def heuristic_tool_dispatch(
     q_lower = question.lower()
     dispatched: list[dict[str, Any]] = []
 
-    # 1. Partial or full land analysis detection
+    # 1. Partial or full land analysis detection (do not match meter persegi / m2 / m²)
     elev = _extract_number(r"elevasi\s*(?:sekitar|di|=\s*)?(\d+(?:[.,]\d+)?)", q_lower)
     if elev is None:
-        elev = _extract_number(r"(\d{3,4})\s*(?:m\b|mdpl|meter)", q_lower)
+        elev = _extract_number(
+            r"(\d{3,4})\s*(?:mdpl\b|m\s+dpl\b|meter\s+dpl\b|m\b(?!\s*(?:2|²|persegi))|meter\b(?!\s*(?:persegi|kuadrat)))",
+            q_lower,
+        )
     ph = _extract_number(r"\bph\s*(?:tanah|saya|=)?\s*(\d+(?:[.,]\d+)?)", q_lower)
     oc = _extract_number(r"(?:karbon\s*organik|c[- ]organik)\s*(?:=)?\s*(\d+(?:[.,]\d+)?)", q_lower)
     ndvi = _extract_number(r"\bndvi\s*(?:=)?\s*(-?\d+(?:[.,]\d+)?)", q_lower)
@@ -199,13 +225,21 @@ def heuristic_tool_dispatch(
 
     # 2. Cost calculation detection (check current question and recent history for follow-ups)
     commodity = _detect_commodity_in_text(q_lower)
-    area_ha = _extract_number(r"(\d+(?:[.,]\d+)?)\s*(?:ha|hektar)", q_lower)
-    if area_ha is None and history:
+    area_ha = _extract_area_ha(q_lower)
+    explicit_per_ha = bool(re.search(r"\bper\s*(?:ha|hektar)\b", q_lower))
+    follow_up_cues = ("diganti", "kalau", "luas yang sama", "ukuran yang sama", "lahan tadi")
+    if area_ha is None and not explicit_per_ha and history and any(w in q_lower for w in follow_up_cues):
         for msg in reversed(history):
-            area_ha = _extract_number(r"(\d+(?:[.,]\d+)?)\s*(?:ha|hektar)", msg.get("content", "").lower())
-            if area_ha is not None:
-                break
-    if commodity is None and history and any(w in q_lower for w in ("diganti", "kalau", "luas yang sama", "berapa biaya", "modal")):
+            if msg.get("role") == "user":
+                area_ha = _extract_area_ha(msg.get("content", "").lower())
+                if area_ha is not None:
+                    break
+        if area_ha is None:
+            for msg in reversed(history):
+                area_ha = _extract_area_ha(msg.get("content", "").lower())
+                if area_ha is not None:
+                    break
+    if commodity is None and history and any(w in q_lower for w in (*follow_up_cues, "berapa biaya", "modal")):
         for msg in reversed(history):
             commodity = _detect_commodity_in_text(msg.get("content", "").lower())
             if commodity is not None:
@@ -213,18 +247,24 @@ def heuristic_tool_dispatch(
 
     asks_cost = any(w in q_lower for w in ("biaya", "modal", "ongkos", "anggaran", "rab", "rupiah", "rp"))
     if commodity and (asks_cost or area_ha is not None):
-        c_args = {"commodity": commodity, "area_ha": area_ha or 1.0}
+        chosen_area = 1.0 if area_ha is None else area_ha
+        c_args = {"commodity": commodity, "area_ha": chosen_area}
         dispatched.append({"name": "calculate_farming_cost", "args": c_args, "result": execute_tool("calculate_farming_cost", c_args)})
 
     # 3. Region / pest / weather / rejection checks
-    for desa in ("Umbulharjo", "Argomulyo", "Wukirsari", "Glagaharjo", "Kepuharjo"):
-        if desa.lower() in q_lower:
-            r_args = {"desa": desa}
-            dispatched.append({"name": "get_region_or_pest_summary", "args": r_args, "result": execute_tool("get_region_or_pest_summary", r_args)})
-            break
-    else:
-        if any(w in q_lower for w in ("kalurahan", "desa", "tadah hujan", "irigasi", "ndvi terendah", "ndvi tertinggi")):
-            dispatched.append({"name": "get_region_or_pest_summary", "args": {"topic": "regions"}, "result": execute_tool("get_region_or_pest_summary", {"topic": "regions"})})
+    matched_desas = [
+        desa
+        for desa in ("Umbulharjo", "Argomulyo", "Wukirsari", "Glagaharjo", "Kepuharjo")
+        if desa.lower() in q_lower
+    ]
+    if len(matched_desas) == 1:
+        r_args = {"desa": matched_desas[0]}
+        dispatched.append({"name": "get_region_or_pest_summary", "args": r_args, "result": execute_tool("get_region_or_pest_summary", r_args)})
+    elif len(matched_desas) > 1 or any(w in q_lower for w in ("kalurahan", "desa", "tadah hujan", "irigasi", "ndvi terendah", "ndvi tertinggi")):
+        dispatched.append({"name": "get_region_or_pest_summary", "args": {"topic": "regions"}, "result": execute_tool("get_region_or_pest_summary", {"topic": "regions"})})
+
+    if re.search(r"\b(?:curah\s+hujan|musim\s+hujan|cuaca|klimatologi|suhu|kelembapan|kemarau)\b", q_lower):
+        dispatched.append({"name": "get_region_or_pest_summary", "args": {"topic": "weather"}, "result": execute_tool("get_region_or_pest_summary", {"topic": "weather"})})
 
     if any(w in q_lower for w in ("hama", "wereng", "penyakit", "peringatan dini")):
         dispatched.append({"name": "get_region_or_pest_summary", "args": {"topic": "pest"}, "result": execute_tool("get_region_or_pest_summary", {"topic": "pest"})})

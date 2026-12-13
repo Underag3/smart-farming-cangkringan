@@ -76,7 +76,7 @@ def resolve_excel_path(cli_path: str | None) -> Path:
     candidates = [
         cli_path,
         os.getenv("SMART_FARMING_EXCEL"),
-        r"C:\Users\MyBook Hype AMD\Downloads\Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx",
+        str(Path.home() / "Downloads" / "Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx"),
         "data/Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx",
     ]
     for candidate in candidates:

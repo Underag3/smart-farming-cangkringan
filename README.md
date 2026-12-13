@@ -20,7 +20,7 @@ Platform konsultasi budidaya, analisis kesesuaian lahan hibrida, kalkulator RAB 
 
 ## Kejujuran Data & Batasan Model
 
-- **Prediksi Hasil Panen Dinonaktifkan:** Uji pada `ML_Dataset` (300 baris) menghasilkan $R^2$ negatif (`Linear Regression = -0,1301`, `Random Forest = -0,0756`), sehingga sistem tidak menampilkan prediksi tonase panen.
+- **Prediksi Hasil Panen Dinonaktifkan:** Uji pada `ML_Dataset` (300 baris) menghasilkan $R^2$ mendekati nol hingga negatif (`Linear Regression = 0,0071`, `Random Forest = -0,0756`), sehingga sistem tidak menampilkan prediksi tonase panen.
 - **Harga Simulasi Diblokir:** `Price_Data` memiliki harga rata-rata `Rp 41.827–Rp 52.082/kg` sehingga dilarang dipakai menghitung laba; sistem menggunakan acuan resmi BPS/Bapanas (`Harga Gabah 2025 Rp 7.081/kg`, `HPP GKP Rp 6.500/kg`, `HPP Jagung Rp 5.500/kg`, produktivitas padi riil `4,635 t/ha`).
 - **Segmentasi Bersifat Eksploratif:** `silhouette = 0,2233` menunjukkan tidak adanya pemisahan klaster alami yang tajam; seluruh hasil analisis lahan merupakan panduan awal sebelum verifikasi penyuluh pertanian (PPL).
 - **Dataset Mentah Tidak Masuk Git:** File Excel sumber (`*.xlsx`), `.env`, dan database lokal (`*.db`) dikecualikan melalui `.gitignore`.

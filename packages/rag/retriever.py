@@ -55,12 +55,14 @@ class KnowledgeChunk:
 
 
 def _tokenize(text: str) -> list[str]:
-    """Normalize Indonesian text and expand domain synonyms."""
+    """Normalize Indonesian text and expand domain synonyms without chaining."""
     lower = text.lower()
+    extras: list[str] = []
     for src, target in SYNONYMS.items():
         if re.search(rf"\b{re.escape(src)}\b", lower):
-            lower = f"{lower} {target}"
-    tokens = re.findall(r"[a-z0-9_]+", lower)
+            extras.append(target)
+    combined = f"{lower} {' '.join(extras)}" if extras else lower
+    tokens = re.findall(r"[a-z0-9_]+", combined)
     return [t for t in tokens if len(t) > 1 and t not in STOPWORDS]
 
 
@@ -94,10 +96,13 @@ def load_chunks_from_dir(kb_dir: Path | None = None) -> list[KnowledgeChunk]:
         meta, body = _parse_frontmatter(raw)
         source = meta.get("sumber", md_path.name)
 
-        sections = re.split(r"(?m)^(?=##\s+)", body)
+        sections = re.split(r"(?m)^(?=#{2,3}\s+)", body)
         for idx, sec in enumerate(sections):
             text = sec.strip()
             if not text:
+                continue
+            has_body = any(ln.strip() and not ln.lstrip().startswith("#") for ln in text.splitlines())
+            if not has_body:
                 continue
             first_line = text.splitlines()[0].lstrip("# ").strip()
             chunk_id = f"{md_path.name}#{_slugify(first_line)}-{idx}"

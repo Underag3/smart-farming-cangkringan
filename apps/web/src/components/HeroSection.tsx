@@ -140,14 +140,14 @@ export function HeroSection() {
         <div className="flex flex-col justify-between gap-8 px-5 pb-8 md:flex-row md:items-end md:px-10 md:pb-10">
           <BlurReveal immediate delay={0.12} className="max-w-md md:ml-[24%]">
             <p className="font-serif text-3xl font-light leading-[1.15] text-[#F2EADA] md:text-[42px]">
-              Kenali Lahan Merapi, Rencanakan Tanam Lebih Tenang
+              Informasi Lahan &amp; Estimasi Biaya Tanam Cangkringan
             </p>
             <div className="mt-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
               <Link href="/analisis-lahan" className="btn-drs-primary">
-                Cek Lahan Saya
+                Analisis Lahan
               </Link>
               <a href="#tanya-tani" className="btn-drs-dashed-light">
-                Tanya Asisten
+                Konsultasi
               </a>
             </div>
           </BlurReveal>

@@ -86,7 +86,7 @@ export default function PetaKalurahanPage() {
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
-            <span>Mengenal Wilayah Cangkringan</span>
+            <span>Profil Wilayah</span>
           </p>
           <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
             Profil 5 Kalurahan Cangkringan
@@ -96,8 +96,8 @@ export default function PetaKalurahanPage() {
             {data.dataset_meta.total_area_ha} ha, ketinggian{" "}
             {data.dataset_meta.elevation_min_m}–
             {data.dataset_meta.elevation_max_m} m, tanah{" "}
-            {data.dataset_meta.soil_type}). Ketuk nama kalurahan di kiri atau
-            ketuk titik pada peta untuk melihat detailnya.
+            {data.dataset_meta.soil_type}). Pilih nama kalurahan atau titik
+            pada peta untuk melihat rincian data.
           </p>
         </BlurReveal>
 
@@ -358,7 +358,7 @@ export default function PetaKalurahanPage() {
 
         <DisclaimerBanner
           title="Catatan Wilayah & Data Hama"
-          message="Catatan hama hanya berisi 30 baris sehingga belum cukup untuk peringatan dini otomatis. Selalu cek langsung kondisi tanaman di sawah bersama penyuluh kalurahan."
+          message="Dataset hama hanya berisi 30 catatan sehingga belum memadai untuk sistem peringatan dini otomatis. Lakukan pemantauan kondisi tanaman secara berkala bersama penyuluh pertanian (PPL)."
         />
       </div>
     </div>

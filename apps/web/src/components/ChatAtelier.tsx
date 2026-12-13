@@ -33,9 +33,9 @@ export function ChatAtelier() {
       id: "welcome",
       role: "assistant",
       content:
-        "Halo Pak/Bu Tani! Silakan tanya apa saja seputar biaya tanam sesuai luas lahan, hama wereng, kondisi 5 kalurahan di Cangkringan, atau kecocokan tanah Anda.",
+        "Silakan ajukan pertanyaan mengenai estimasi biaya tanam berdasarkan luas lahan, catatan hama, profil 5 kalurahan di Cangkringan, atau kesesuaian kondisi tanah.",
       citations: [
-        { source: "Catatan Data Cangkringan", detail: "6 dokumen panduan" },
+        { source: "Basis Pengetahuan Cangkringan", detail: "6 dokumen referensi" },
       ],
     },
   ]);
@@ -112,9 +112,9 @@ export function ChatAtelier() {
         <div className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA]">
           <div className="flex items-center justify-between border-b border-[rgba(48,48,48,0.16)] px-5 py-3 text-xs text-[#5C584F]">
             <span className="uppercase tracking-[0.12em]">
-              Ruang Tanya Petani
+              Konsultasi Pertanian
             </span>
-            <span>Dijawab dari data terpercaya</span>
+            <span>Berbasis data lokal &amp; acuan BPS</span>
           </div>
 
           <div className="max-h-[460px] space-y-4 overflow-y-auto p-5">
@@ -190,7 +190,7 @@ export function ChatAtelier() {
             {loading && (
               <div className="flex justify-start">
                 <div className="rounded-[4px] border border-[rgba(48,48,48,0.18)] bg-[#DFD7C9]/65 px-4 py-3 text-sm text-[#5C584F]">
-                  Sebentar ya, sedang mencarikan jawaban dan hitungannya...
+                  Memproses pertanyaan...
                 </div>
               </div>
             )}
@@ -213,7 +213,7 @@ export function ChatAtelier() {
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Tulis pertanyaan Anda di sini, mis. biaya tanam salak 0,4 ha..."
+              placeholder="Tulis pertanyaan, mis. biaya tanam salak 0,4 ha..."
               className="min-h-[48px] flex-1 rounded-[4px] border border-[rgba(48,48,48,0.25)] bg-[#DFD7C9]/45 px-4 text-base text-[#303030] placeholder:text-[#5C584F] focus:border-[#20462B] focus:outline-none"
             />
             <button
@@ -236,7 +236,7 @@ export function ChatAtelier() {
             <span>Contoh Pertanyaan</span>
           </p>
           <p className="mt-2 text-sm text-[#5C584F]">
-            Bingung mau tanya apa? Ketuk salah satu contoh di bawah ini:
+            Pilih salah satu contoh pertanyaan berikut:
           </p>
           <div className="mt-4 space-y-2.5">
             {SAMPLE_QUESTIONS.map((q) => (

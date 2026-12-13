@@ -237,6 +237,19 @@ def diagnose_soil(
     return findings
 
 
+def _normalize_irrigation(irrigation: str | None) -> str | None:
+    if not irrigation:
+        return None
+    cleaned = " ".join(irrigation.strip().lower().split())
+    if cleaned in ("teknis", "irigasi teknis"):
+        return "Teknis"
+    if cleaned in ("semi teknis", "irigasi semi teknis", "semi-teknis"):
+        return "Semi Teknis"
+    if cleaned in ("tadah hujan", "irigasi tadah hujan"):
+        return "Tadah Hujan"
+    return irrigation.strip()
+
+
 def score_commodities(
     elevation_m: float,
     soil_ph: float,
@@ -247,6 +260,7 @@ def score_commodities(
     cost_lookup: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Score and rank the 6 Cangkringan commodities deterministically."""
+    norm_irrigation = _normalize_irrigation(irrigation)
     results: list[dict[str, Any]] = []
 
     for rule in CROP_RULES:
@@ -270,13 +284,13 @@ def score_commodities(
 
         # Irrigation & water compatibility (20 pts)
         water_pts = 15.0
-        if irrigation == "Teknis":
+        if norm_irrigation == "Teknis":
             water_pts = 20.0
             reasons.append("Irigasi teknis mendukung kebutuhan air sepanjang musim.")
-        elif irrigation == "Semi Teknis":
+        elif norm_irrigation == "Semi Teknis":
             water_pts = 17.0 if rule.water_need == "high" else 19.0
             reasons.append("Irigasi semi teknis cukup memadai dengan pengaturan jadwal tanam.")
-        elif irrigation == "Tadah Hujan":
+        elif norm_irrigation == "Tadah Hujan":
             if rule.water_need == "high":
                 water_pts = 6.0
                 reasons.append("Risiko pasokan air: irigasi tadah hujan kurang ideal untuk tanaman kebutuhan air tinggi.")
@@ -309,7 +323,12 @@ def score_commodities(
 
         reasons.append(rule.note)
         cost_row = cost_lookup[rule.commodity]
-        est_cost = round(cost_row["total_cost_per_ha"] * area_ha)
+        est_cost = (
+            round(cost_row["seed_cost"] * area_ha)
+            + round(cost_row["fertilizer_cost"] * area_ha)
+            + round(cost_row["pesticide_cost"] * area_ha)
+            + round(cost_row["labor_cost"] * area_ha)
+        )
 
         results.append(
             {

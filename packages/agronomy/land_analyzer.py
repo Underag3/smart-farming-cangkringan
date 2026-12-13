@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import numpy as np
@@ -14,7 +15,6 @@ from packages.agronomy.artifacts import (
 from packages.agronomy.cost_calculator import get_cost_lookup
 from packages.agronomy.suitability import diagnose_soil, score_commodities
 
-FEATURE_KEYS = ("elevation_m", "soil_ph", "organic_carbon", "ndvi")
 FEATURE_LABELS = {
     "elevation_m": ("Elevasi (m)", "m"),
     "soil_ph": ("pH Tanah", ""),
@@ -22,6 +22,13 @@ FEATURE_LABELS = {
     "ndvi": ("NDVI", ""),
     "area_ha": ("Luas Lahan (ha)", "ha"),
 }
+
+
+def _validate_finite(name: str, value: float) -> float:
+    val = float(value)
+    if not math.isfinite(val):
+        raise ValueError(f"Nilai '{name}' harus berupa angka valid.")
+    return val
 
 
 def check_ood_warnings(
@@ -94,6 +101,14 @@ def analyze_land(
     irrigation: str | None = None,
 ) -> dict[str, Any]:
     """Run full 3-layer analysis: ML biophysical segment + soil diagnosis + crop suitability."""
+    elevation_m = _validate_finite("elevation_m", elevation_m)
+    soil_ph = _validate_finite("soil_ph", soil_ph)
+    organic_carbon = _validate_finite("organic_carbon", organic_carbon)
+    ndvi = _validate_finite("ndvi", ndvi)
+    area_ha = _validate_finite("area_ha", area_ha)
+    if area_ha <= 0 or area_ha > 100:
+        raise ValueError("Luas lahan harus antara > 0 dan 100 hektar.")
+
     model = load_segmentation_model()
     scaler = load_scaler()
     profil = load_segment_profiles()
@@ -195,6 +210,9 @@ def analyze_land_partial(
     if not present_keys:
         raise ValueError("Minimal satu parameter biofisik (elevasi, pH, C-organik, atau NDVI) harus diberikan.")
 
+    for key in present_keys:
+        provided[key] = _validate_finite(key, float(provided[key]))  # type: ignore[arg-type]
+
     if not missing_keys:
         full = analyze_land(
             elevation_m=float(elevation_m),  # type: ignore[arg-type]
@@ -234,6 +252,7 @@ def analyze_land_partial(
             best_seg = seg
 
     assert best_seg is not None
+    irr_note = f" Irigasi tercatat: {irrigation}." if irrigation else ""
     return {
         "is_partial": True,
         "provided_features": present_keys,
@@ -246,8 +265,9 @@ def analyze_land_partial(
             "partial_standardized_distance": round(best_dist, 3),
             "focus_recommendations": best_seg["focus_recommendations"],
             "note": (
-                "Perhitungan indikatif menggunakan fitur yang tersedia. "
-                f"Lengkapi {', '.join(missing_keys)} di menu Cek Lahan untuk pemetaan penuh."
+                "Perhitungan indikatif menggunakan fitur yang tersedia."
+                f"{irr_note} "
+                f"Lengkapi {', '.join(missing_keys)} di menu Analisis Lahan untuk pemetaan penuh."
             ),
         },
         "ood_warnings": check_ood_warnings(

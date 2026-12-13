@@ -7,7 +7,7 @@ interface DisclaimerBannerProps {
 
 export function DisclaimerBanner({
   title = "Catatan Penting",
-  message = "Pengelompokan lahan ini hanya gambaran awal untuk membantu perencanaan, bukan hasil uji laboratorium tanah. Sebaiknya tetap berdiskusi dengan penyuluh pertanian (PPL) kalurahan sebelum mengambil keputusan besar.",
+  message = "Pengelompokan lahan ini merupakan analisis awal untuk membantu perencanaan, bukan pengganti uji laboratorium tanah. Tetap disarankan berkonsultasi dengan penyuluh pertanian (PPL) kalurahan sebelum mengambil keputusan budidaya.",
 }: DisclaimerBannerProps) {
   return (
     <div
