@@ -175,6 +175,7 @@ export interface ChatResponse {
   tools_used: string[];
   retrieved_chunks: string[];
   mode: "llm" | "fallback";
+  model_used?: string | null;
 }
 
 export interface AuditResponse {

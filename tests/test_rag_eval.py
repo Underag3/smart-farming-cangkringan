@@ -102,3 +102,57 @@ def test_fallback_guards_weather_benchmarks_and_r2(monkeypatch: pytest.MonkeyPat
     res_err = answer_question("Berapa biaya tanam brambang 1 hektar?")
     assert res_err["mode"] == "fallback"
     assert "10.310.646" in res_err["answer"]
+
+
+def test_model_routing_switches_on_limit_and_cooldown(monkeypatch: pytest.MonkeyPatch) -> None:
+    import types
+    import packages.rag.chat_service as cs
+
+    cs.reset_model_cooldowns()
+    monkeypatch.setenv("LLM_API_KEY", "test-routing-key")
+    monkeypatch.setenv("LLM_MODELS", "gemini-3-flash-preview,gemini-3.1-flash-lite,gemini-3.6-flash")
+
+    calls: list[str] = []
+
+    class FakeCompletions:
+        def create(self, *, model: str, **kwargs):
+            calls.append(model)
+            if model == "gemini-3-flash-preview":
+                raise RuntimeError("Error code: 429 - Rate limit exceeded")
+            if model == "gemini-3.1-flash-lite":
+                raise RuntimeError("Error code: 503 - Overloaded")
+            msg = types.SimpleNamespace(content="Biaya padi Rp 14.318.434 per ha. [Cost_Data]", tool_calls=None)
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)])
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = types.SimpleNamespace(completions=FakeCompletions())
+
+    monkeypatch.setattr(cs, "OpenAI", FakeOpenAI)
+
+    res1 = answer_question("Berapa biaya tanam padi per hektar?")
+    assert res1["mode"] == "llm"
+    assert res1["model_used"] == "gemini-3.6-flash"
+    assert calls == ["gemini-3-flash-preview", "gemini-3.1-flash-lite", "gemini-3.6-flash"]
+
+    # Second call should skip cooled-down models and route directly to gemini-3.6-flash
+    calls.clear()
+    res2 = answer_question("Berapa biaya tanam jagung per hektar?")
+    assert res2["mode"] == "llm"
+    assert res2["model_used"] == "gemini-3.6-flash"
+    assert calls == ["gemini-3.6-flash"]
+    cs.reset_model_cooldowns()
+
+    # Verify all 5 default Gemini models are registered in code when LLM_MODELS is unset
+    monkeypatch.delenv("LLM_MODELS", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.setenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
+    configured = cs.get_configured_models()
+    for expected_model in (
+        "gemini-3.1-flash-lite",
+        "gemini-4-hydrogen",
+        "gemini-3-flash-preview",
+        "gemini-3.6-flash",
+        "gemini-3.8-flash",
+    ):
+        assert expected_model in configured

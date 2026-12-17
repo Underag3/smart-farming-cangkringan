@@ -11,6 +11,7 @@ from apps.api.storage.telemetry import log_chat_turn, log_feedback
 from packages.rag.chat_service import answer_question
 
 logger = logging.getLogger(__name__)
+uvicorn_logger = logging.getLogger("uvicorn.error")
 router = APIRouter(tags=["chat"])
 
 
@@ -23,6 +24,13 @@ def post_chat(payload: ChatRequest) -> dict:
         question=payload.question,
         history=history,
         land_context=land_ctx,
+    )
+    uvicorn_logger.info(
+        "Chat %s | mode=%s | model=%s | tools=%s",
+        result["message_id"],
+        result["mode"],
+        result.get("model_used") or "fallback",
+        result["tools_used"],
     )
     try:
         log_chat_turn(

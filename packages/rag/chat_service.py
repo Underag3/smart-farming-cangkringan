@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import logging
 import os
+import threading
+import time
 import uuid
 from typing import Any
 
@@ -27,10 +29,11 @@ Jawablah dalam Bahasa Indonesia yang jelas, sopan, dan ringkas (maksimal 4-6 kal
 ATURAN KETAT:
 1. Jawab HANYA berdasarkan hasil tool dan potongan basis pengetahuan yang diberikan. JANGAN mengarang angka apa pun.
 2. Setiap jawaban yang memuat angka WAJIB menyebut sumber singkat di akhir atau di kalimat (contoh: [Cost Data], [Profil Segmen], [BPS/Bapanas], [Panduan Kementan/BSIP]).
-3. DILARANG menghitung pendapatan/keuntungan menggunakan Price_Data simulasi, dan DILARANG memprediksi hasil panen (ton/ha). Jika ditanya itu, jelaskan dengan jujur bahwa sistem menolak klaim tersebut karena Price_Data tidak realistis dan model prediksi panen menghasilkan R2 negatif pada data latihan.
-4. Jika parameter lahan yang disebut pengguna tidak lengkap (misal hanya elevasi, pH, NDVI), gunakan tool analyze_land_partial untuk memberi kecenderungan segmen indikatif dan ingatkan pengguna melengkapi parameter yang kurang di halaman Cek Lahan.
+3. DILARANG menghitung pendapatan/keuntungan menggunakan Price_Data simulasi, dan DILARANG memprediksi hasil panen (ton/ha). Jika ditanya itu, jelaskan dengan jujur bahwa sistem menolak klaim tersebut karena Price_Data tidak realistis dan model prediksi panen gagal pada data latihan (R² Linear Regression = 0,0071 dan Random Forest = -0,0756).
+4. Jika parameter lahan yang disebut pengguna tidak lengkap (misal hanya elevasi, pH, NDVI), gunakan tool analyze_land_partial untuk memberi kecenderungan segmen indikatif dan ingatkan pengguna melengkapi parameter yang kurang di halaman Analisis Lahan.
 5. Jika jawaban tidak ada di basis pengetahuan atau tool, katakan jujur bahwa informasinya tidak tersedia dan sarankan bertanya kepada penyuluh pertanian.
-6. Selalu ingat bahwa segmen lahan bersifat eksploratif (silhouette 0,2233) dan rekomendasi adalah panduan awal."""
+6. Selalu ingat bahwa segmen lahan bersifat eksploratif (silhouette 0,2233) dan rekomendasi adalah panduan awal.
+7. JANGAN gunakan sintaks LaTeX seperti $R^2$ atau $m^2$. Gunakan simbol Unicode langsung (R², m², °C)."""
 
 
 def _format_rp(value: int) -> str:
@@ -161,47 +164,87 @@ def _build_fallback_answer(
     return "\n\n".join(parts), citations
 
 
-def _call_llm_with_tools(
-    question: str,
-    history: list[dict[str, str]],
-    land_context: dict[str, Any] | None,
-    chunks: list[dict[str, Any]],
+DEFAULT_GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-3.1-flash-lite",
+    "gemini-4-hydrogen",
+    "gemini-3-flash-preview",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+)
+
+_COOLDOWN_LOCK = threading.Lock()
+_MODEL_COOLDOWNS: dict[str, float] = {}
+
+
+def reset_model_cooldowns() -> None:
+    """Clear in-memory model cooldown tracking (useful in tests and diagnostics)."""
+    with _COOLDOWN_LOCK:
+        _MODEL_COOLDOWNS.clear()
+
+
+def get_configured_models() -> list[str]:
+    """Return ordered deduplicated list of candidate LLM models for routing."""
+    raw_list = os.getenv("LLM_MODELS", "").strip()
+    if raw_list:
+        models: list[str] = []
+        for part in raw_list.split(","):
+            name = part.strip()
+            if name and name not in models:
+                models.append(name)
+        if models:
+            return models
+
+    primary = os.getenv("LLM_MODEL", "").strip()
+    base_url = os.getenv("LLM_BASE_URL", "").strip().lower()
+    is_gemini = "generativelanguage.googleapis.com" in base_url or primary.startswith("gemini-")
+
+    if is_gemini:
+        ordered: list[str] = []
+        if primary:
+            ordered.append(primary)
+        for m in DEFAULT_GEMINI_MODELS:
+            if m not in ordered:
+                ordered.append(m)
+        return ordered
+
+    return [primary or "gpt-4o-mini"]
+
+
+def _classify_cooldown_seconds(exc: Exception) -> float:
+    msg = str(exc).lower()
+    if any(k in msg for k in ("429", "rate", "quota", "limit", "exhausted")):
+        return 120.0
+    if "404" in msg or "not found" in msg:
+        return 300.0
+    if any(k in msg for k in ("500", "502", "503", "504", "timeout", "timed out", "overloaded", "unavailable")):
+        return 60.0
+    return 30.0
+
+
+def _ordered_models_by_health(models: list[str]) -> list[str]:
+    now = time.monotonic()
+    with _COOLDOWN_LOCK:
+        healthy = [m for m in models if _MODEL_COOLDOWNS.get(m, 0.0) <= now]
+        cooling = [m for m in models if _MODEL_COOLDOWNS.get(m, 0.0) > now]
+    return healthy + cooling
+
+
+def _mark_model_cooldown(model: str, exc: Exception) -> None:
+    duration = _classify_cooldown_seconds(exc)
+    until = time.monotonic() + duration
+    with _COOLDOWN_LOCK:
+        _MODEL_COOLDOWNS[model] = until
+
+
+def _call_single_model_with_tools(
+    client: OpenAI,
+    model: str,
+    base_messages: list[dict[str, Any]],
+    base_citations: list[dict[str, str]],
 ) -> tuple[str, list[str], list[dict[str, str]]]:
-    """Call OpenAI-compatible LLM with grounded context and tool execution."""
-    api_key = os.getenv("LLM_API_KEY", "").strip()
-    if not api_key:
-        raise RuntimeError("LLM_API_KEY belum diisi.")
-
-    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").strip()
-    model = os.getenv("LLM_MODEL", "gpt-4o-mini").strip()
-    timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "25"))
-
-    client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout)
-
-    kb_context = "\n\n---\n\n".join(
-        f"[Dokumen: {c['filename']} | Sumber: {c['source']}]\n{c['content']}" for c in chunks
-    ) or "(Tidak ada potongan dokumen relevan di basis pengetahuan.)"
-
-    land_ctx_str = (
-        f"\nKonteks lahan aktif pengguna saat ini: {json.dumps(land_context, ensure_ascii=False)}"
-        if land_context
-        else ""
-    )
-
-    messages: list[dict[str, Any]] = [
-        {
-            "role": "system",
-            "content": f"{SYSTEM_PROMPT}\n\n=== POTONGAN BASIS PENGETAHUAN ===\n{kb_context}{land_ctx_str}",
-        }
-    ]
-    for msg in history[-6:]:
-        role = msg.get("role", "user")
-        if role in ("user", "assistant") and msg.get("content"):
-            messages.append({"role": role, "content": msg["content"]})
-    messages.append({"role": "user", "content": question})
-
+    messages = [dict(m) for m in base_messages]
     tools_used: list[str] = []
-    citations = [{"source": c["filename"], "detail": c["title"]} for c in chunks]
+    citations = list(base_citations)
 
     for _ in range(3):
         resp = client.chat.completions.create(
@@ -212,21 +255,30 @@ def _call_llm_with_tools(
         )
         choice = resp.choices[0].message
         if not choice.tool_calls:
-            answer = (choice.content or "").strip() or OUT_OF_SCOPE_MESSAGE
+            answer = (choice.content or "").strip()
+            if not answer:
+                raise RuntimeError(f"Model '{model}' mengembalikan respons kosong.")
             return answer, tools_used, citations
+
+        tool_calls_payload = []
+        for tc in choice.tool_calls:
+            tc_dict: dict[str, Any] = {
+                "id": tc.id,
+                "type": "function",
+                "function": {"name": tc.function.name, "arguments": tc.function.arguments},
+            }
+            extra = getattr(tc, "extra_content", None)
+            if extra is None and getattr(tc, "model_extra", None):
+                extra = tc.model_extra.get("extra_content")
+            if extra is not None:
+                tc_dict["extra_content"] = extra
+            tool_calls_payload.append(tc_dict)
 
         messages.append(
             {
                 "role": "assistant",
                 "content": choice.content or "",
-                "tool_calls": [
-                    {
-                        "id": tc.id,
-                        "type": "function",
-                        "function": {"name": tc.function.name, "arguments": tc.function.arguments},
-                    }
-                    for tc in choice.tool_calls
-                ],
+                "tool_calls": tool_calls_payload,
             }
         )
         for tc in choice.tool_calls:
@@ -247,8 +299,71 @@ def _call_llm_with_tools(
             )
 
     final_resp = client.chat.completions.create(model=model, messages=messages, temperature=0.1)
-    final_answer = (final_resp.choices[0].message.content or "").strip() or OUT_OF_SCOPE_MESSAGE
+    final_answer = (final_resp.choices[0].message.content or "").strip()
+    if not final_answer:
+        raise RuntimeError(f"Model '{model}' mengembalikan respons akhir kosong.")
     return final_answer, tools_used, citations
+
+
+def _call_llm_with_tools(
+    question: str,
+    history: list[dict[str, str]],
+    land_context: dict[str, Any] | None,
+    chunks: list[dict[str, Any]],
+) -> tuple[str, list[str], list[dict[str, str]], str]:
+    """Call OpenAI-compatible LLM with model routing, cooldown on limits, and tool execution."""
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    if not api_key:
+        raise RuntimeError("LLM_API_KEY belum diisi.")
+
+    base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").strip()
+    timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
+    models = _ordered_models_by_health(get_configured_models())
+
+    client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout, max_retries=0)
+
+    kb_context = "\n\n---\n\n".join(
+        f"[Dokumen: {c['filename']} | Sumber: {c['source']}]\n{c['content']}" for c in chunks
+    ) or "(Tidak ada potongan dokumen relevan di basis pengetahuan.)"
+
+    land_ctx_str = (
+        f"\nKonteks lahan aktif pengguna saat ini: {json.dumps(land_context, ensure_ascii=False)}"
+        if land_context
+        else ""
+    )
+
+    base_messages: list[dict[str, Any]] = [
+        {
+            "role": "system",
+            "content": f"{SYSTEM_PROMPT}\n\n=== POTONGAN BASIS PENGETAHUAN ===\n{kb_context}{land_ctx_str}",
+        }
+    ]
+    for msg in history[-6:]:
+        role = msg.get("role", "user")
+        if role in ("user", "assistant") and msg.get("content"):
+            base_messages.append({"role": role, "content": msg["content"]})
+    base_messages.append({"role": "user", "content": question})
+
+    base_citations = [{"source": c["filename"], "detail": c["title"]} for c in chunks]
+    last_exc: Exception | None = None
+
+    for model in models:
+        try:
+            answer, tools_used, citations = _call_single_model_with_tools(
+                client=client,
+                model=model,
+                base_messages=base_messages,
+                base_citations=base_citations,
+            )
+            with _COOLDOWN_LOCK:
+                _MODEL_COOLDOWNS.pop(model, None)
+            return answer, tools_used, citations, model
+        except Exception as exc:
+            last_exc = exc
+            _mark_model_cooldown(model, exc)
+            logger.warning("Model '%s' gagal (%s); beralih ke model berikutnya.", model, exc)
+
+    raise RuntimeError(f"Seluruh model LLM gagal merespons: {last_exc}")
 
 
 def answer_question(
@@ -261,9 +376,14 @@ def answer_question(
     chunks = retriever.search(question, top_k=4)
     hist = history or []
     message_id = f"msg_{uuid.uuid4().hex[:12]}"
+    model_used: str | None = None
 
     try:
-        answer, tools_used, citations = _call_llm_with_tools(question, hist, land_context, chunks)
+        llm_res = _call_llm_with_tools(question, hist, land_context, chunks)
+        if len(llm_res) == 4:
+            answer, tools_used, citations, model_used = llm_res
+        else:
+            answer, tools_used, citations = llm_res  # type: ignore[misc]
         mode = "llm"
     except Exception as exc:
         logger.warning("LLM mode tidak tersedia, beralih ke fallback deterministik: %s", exc)
@@ -272,11 +392,11 @@ def answer_question(
         tools_used = [d["name"] for d in dispatched]
         mode = "fallback"
 
-    # Deduplicate citations cleanly while preserving order
-    seen: set[tuple[str, str]] = set()
+    # Deduplicate citations cleanly by source while preserving order
+    seen: set[str] = set()
     unique_citations: list[dict[str, str]] = []
     for cit in citations:
-        key = (cit["source"], cit["detail"])
+        key = cit["source"]
         if key not in seen:
             seen.add(key)
             unique_citations.append(cit)
@@ -288,4 +408,5 @@ def answer_question(
         "tools_used": list(dict.fromkeys(tools_used)),
         "retrieved_chunks": [c["chunk_id"] for c in chunks],
         "mode": mode,
+        "model_used": model_used,
     }
