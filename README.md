@@ -6,6 +6,19 @@ Platform konsultasi budidaya, analisis kesesuaian lahan hibrida, kalkulator RAB 
 
 ---
 
+## Dokumentasi Teknis & Panduan AI
+
+Sebelum mengembangkan fitur baru, menyusun laporan, atau meminta bantuan AI/LLM pada repositori ini, baca dokumentasi terstruktur berikut agar tidak terjadi bias atau halusinasi data:
+
+- [**`AGENTS.md`**](AGENTS.md) — Aturan anti-halusinasi, daftar fakta terverifikasi, *source of truth* file, serta perintah uji wajib bagi AI/LLM coding assistant.
+- [**`docs/01-arsitektur-dan-alur-data.md`**](docs/01-arsitektur-dan-alur-data.md) — Arsitektur monorepo (Next.js + FastAPI + packages), struktur folder, dan alur data training hingga runtime.
+- [**`docs/02-audit-data-ml-dan-batasan-ilmiah.md`**](docs/02-audit-data-ml-dan-batasan-ilmiah.md) — Angka audit lengkap 100 lahan & 5 kalurahan, evaluasi K-Means (`0,2233`), alasan penolakan prediksi panen & `Price_Data`, `Cost_Data`, serta panduan klaim laporan akademik.
+- [**`docs/03-referensi-api-dan-rag.md`**](docs/03-referensi-api-dan-rag.md) — Kontrak endpoint REST `/api/v1/*`, skema Pydantic, Hybrid RAG (BM25 + TF-IDF RRF), tool-calling, dan multi-model routing.
+- [**`docs/04-panduan-pengembangan-dan-deploy.md`**](docs/04-panduan-pengembangan-dan-deploy.md) — Onboarding tim baru, workflow GitHub Actions CI/CD, dan setup produksi gratis (**Vercel + Hugging Face Gradio Space**).
+- [**`docs/PRD_TaniCerdas_Cangkringan_v2.md`**](docs/PRD_TaniCerdas_Cangkringan_v2.md) & [**`docs/panduan-demo-penguji.md`**](docs/panduan-demo-penguji.md) — Dokumen PRD awal dan skenario demo penguji.
+
+---
+
 ## Ringkasan Arsitektur & Fitur Utama
 
 1. **Tanya Tani (`/`):** Asisten percakapan berbasis *Hybrid RAG* (BM25 + TF-IDF *Reciprocal Rank Fusion*) dan *tool-calling* deterministik untuk biaya, profil lahan parsial, serta informasi kalurahan/hama. Dilengkapi mode cadangan deterministik apabila kunci API LLM belum diisi atau server eksternal tidak terjangkau.
@@ -32,13 +45,16 @@ Platform konsultasi budidaya, analisis kesesuaian lahan hibrida, kalkulator RAB 
 ```text
 ├── apps/
 │   ├── api/                 # Backend FastAPI, router REST /api/v1, artifacts model, SQLite anonim
-│   └── web/                 # Frontend Next.js 14 App Router (Tailwind CSS, Lenis, GSAP)
+│   └── web/                 # Frontend Next.js 14 App Router (Tailwind CSS, GSAP)
 ├── packages/
 │   ├── agronomy/            # Mesin kesesuaian komoditas, OOD guard, dan kalkulator RAB/BEP
 │   └── rag/                 # Basis pengetahuan markdown, hybrid retriever, dan tool-calling
 ├── ml/                      # Skrip training deterministik & verifikasi artefak dari Excel
-├── tests/                   # Suite pytest (unit, API contract, evaluasi 10 skenario tanya-jawab)
-├── docs/                    # PRD v2.0 dan panduan demo penguji
+├── deploy/huggingface/      # Entrypoint Gradio SDK gratis yang membungkus FastAPI backend
+├── .github/workflows/       # Pipeline CI (pytest, verify_artifacts, tsc, next build) + CD HF
+├── tests/                   # Suite pytest (unit, API contract, evaluasi & routing LLM)
+├── docs/                    # Dokumentasi teknis, audit data, PRD, dan panduan demo
+├── AGENTS.md                # Kontrak konteks & pagar anti-halusinasi untuk AI/LLM
 ├── .env.example
 └── docker-compose.yml
 ```
@@ -101,6 +117,6 @@ pytest -v
 docker compose up --build
 ```
 
-Untuk deployment terpisah:
-- **Backend (`apps/api/Dockerfile`):** Cocok di Render, Railway, atau Hugging Face Spaces (Python 3.12, ringan tanpa dependensi ONNX eksternal).
-- **Frontend (`apps/web`):** Cocok di Vercel dengan mengisi environment variable `NEXT_PUBLIC_API_URL` mengarah ke URL backend.
+Untuk deployment terpisah gratis:
+- **Backend (`deploy/huggingface/` / `apps/api/`):** Berjalan di **Hugging Face Spaces (Gradio SDK)** via `.github/workflows/ci-cd.yml` (atau via `apps/api/Dockerfile` di layanan container Python 3.12).
+- **Frontend (`apps/web`):** Deploy di **Vercel** dengan *Root Directory* `apps/web` dan mengisi environment variable `NEXT_PUBLIC_API_URL` mengarah ke URL backend publik.
