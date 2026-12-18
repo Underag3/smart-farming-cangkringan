@@ -1,0 +1,109 @@
+name: CI & Deploy Backend to Hugging Face
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  backend-check:
+    name: Backend Tests & Artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install backend and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r apps/api/requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Verify ML & summary artifacts
+        run: python ml/verify_artifacts.py
+
+  frontend-check:
+    name: Frontend Typecheck & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript check
+        run: npx tsc --noEmit
+
+      - name: Run Next.js production build
+        run: npm run build
+
+  deploy-huggingface-api:
+    name: Deploy Backend to Hugging Face Space
+    needs: [backend-check, frontend-check]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Push backend bundle to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ secrets.HF_SPACE_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${HF_TOKEN}" ] || [ -z "${HF_SPACE_ID}" ]; then
+            echo "Lewati deploy HF Space: isi GitHub Secrets HF_TOKEN dan HF_SPACE_ID terlebih dahulu."
+            exit 0
+          fi
+
+          echo "::add-mask::${HF_TOKEN}"
+
+          BUNDLE_DIR="/tmp/hf_space_bundle"
+          rm -rf "${BUNDLE_DIR}"
+          mkdir -p "${BUNDLE_DIR}/apps"
+
+          cp pyproject.toml "${BUNDLE_DIR}/pyproject.toml"
+          cp -r packages "${BUNDLE_DIR}/packages"
+          cp -r apps/api "${BUNDLE_DIR}/apps/api"
+          cp deploy/huggingface/README.md "${BUNDLE_DIR}/README.md"
+
+          # Sesuaikan Dockerfile untuk port 7860 dan SQLite /tmp di Hugging Face Spaces
+          sed -e 's/EXPOSE 8000/ENV PORT=7860 SQLITE_DB_PATH=\/tmp\/telemetry.db\nEXPOSE 7860/' \
+              -e 's/\${PORT:-8000}/7860/g' \
+              apps/api/Dockerfile > "${BUNDLE_DIR}/Dockerfile"
+
+          find "${BUNDLE_DIR}" -name "__pycache__" -type d -exec rm -rf {} +
+          find "${BUNDLE_DIR}" -name "*.db" -type f -delete
+
+          cd "${BUNDLE_DIR}"
+          git init -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Deploy TaniCerdas API (${GITHUB_SHA::7})"
+
+          git push --force --quiet "https://hf:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE_ID}" main
+          echo "Berhasil deploy ke Hugging Face Space: https://huggingface.co/spaces/${HF_SPACE_ID}"

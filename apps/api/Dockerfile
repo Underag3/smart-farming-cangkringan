@@ -14,7 +14,7 @@ COPY packages /app/packages
 COPY apps/api /app/apps/api
 
 RUN pip install --no-cache-dir --no-deps -e /app \
-    && useradd --create-home --shell /bin/bash appuser \
+    && useradd --create-home --uid 1000 --shell /bin/bash appuser \
     && mkdir -p /app/apps/api/storage \
     && chown -R appuser:appuser /app
 

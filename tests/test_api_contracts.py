@@ -20,6 +20,10 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 
 def test_health_endpoints(client: TestClient) -> None:
+    root_resp = client.get("/")
+    assert root_resp.status_code == 200
+    assert root_resp.json()["status"] == "ok"
+
     for path in ("/health", "/api/v1/health"):
         resp = client.get(path)
         assert resp.status_code == 200

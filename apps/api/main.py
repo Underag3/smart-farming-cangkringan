@@ -58,6 +58,18 @@ app.add_middleware(
 )
 
 
+@app.get("/")
+def read_root() -> dict:
+    """Provide lightweight service metadata for platform root readiness probes."""
+    return {
+        "status": "ok",
+        "service": "TaniCerdas Cangkringan API",
+        "version": "2.0.0",
+        "health": "/health",
+        "docs": "/docs",
+    }
+
+
 @app.get("/health")
 @app.get("/api/v1/health")
 def health_check() -> dict:
