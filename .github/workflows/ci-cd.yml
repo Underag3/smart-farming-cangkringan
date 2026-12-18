@@ -88,12 +88,9 @@ jobs:
           cp pyproject.toml "${BUNDLE_DIR}/pyproject.toml"
           cp -r packages "${BUNDLE_DIR}/packages"
           cp -r apps/api "${BUNDLE_DIR}/apps/api"
+          cp apps/api/requirements.txt "${BUNDLE_DIR}/requirements.txt"
           cp deploy/huggingface/README.md "${BUNDLE_DIR}/README.md"
-
-          # Sesuaikan Dockerfile untuk port 7860 dan SQLite /tmp di Hugging Face Spaces
-          sed -e 's/EXPOSE 8000/ENV PORT=7860 SQLITE_DB_PATH=\/tmp\/telemetry.db\nEXPOSE 7860/' \
-              -e 's/\${PORT:-8000}/7860/g' \
-              apps/api/Dockerfile > "${BUNDLE_DIR}/Dockerfile"
+          cp deploy/huggingface/app.py "${BUNDLE_DIR}/app.py"
 
           find "${BUNDLE_DIR}" -name "__pycache__" -type d -exec rm -rf {} +
           find "${BUNDLE_DIR}" -name "*.db" -type f -delete
