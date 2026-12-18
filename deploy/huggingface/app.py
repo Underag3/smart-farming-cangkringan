@@ -1,4 +1,4 @@
-"""Hugging Face Spaces (Gradio SDK) entrypoint exposing TaniCerdas FastAPI backend."""
+"""Hugging Face Spaces (Gradio / ZeroGPU SDK) entrypoint exposing TaniCerdas FastAPI backend."""
 
 from __future__ import annotations
 
@@ -11,7 +11,9 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 os.environ.setdefault("SQLITE_DB_PATH", "/tmp/telemetry.db")
+os.environ.setdefault("GRADIO_SSR_MODE", "false")
 
+import spaces
 import gradio as gr
 import uvicorn
 
@@ -25,6 +27,7 @@ fastapi_app.router.routes = [
 ]
 
 
+@spaces.GPU
 def check_service_status() -> dict:
     """Return current backend readiness metrics for the Gradio status panel."""
     profil = load_segment_profiles()
@@ -40,7 +43,7 @@ def check_service_status() -> dict:
 with gr.Blocks(title="TaniCerdas Cangkringan API") as demo:
     gr.Markdown(
         "# TaniCerdas Cangkringan API\n"
-        "Backend FastAPI aktif di Hugging Face Gradio Space gratis. "
+        "Backend FastAPI aktif di Hugging Face Space. "
         "Endpoint REST tersedia di `/health`, `/api/v1/*`, dan `/docs`."
     )
     status_btn = gr.Button("Cek Status Backend")
@@ -51,4 +54,7 @@ with gr.Blocks(title="TaniCerdas Cangkringan API") as demo:
 app = gr.mount_gradio_app(fastapi_app, demo, path="/")
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "7860")))
+    host = os.getenv("GRADIO_SERVER_NAME") or "0.0.0.0"
+    port = int(os.getenv("GRADIO_SERVER_PORT") or os.getenv("PORT") or "7860")
+    print(f"[TaniCerdas HF] Binding FastAPI + Gradio server on {host}:{port}", flush=True)
+    uvicorn.run(app, host=host, port=port, reload=False)
