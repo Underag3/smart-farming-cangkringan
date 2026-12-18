@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -348,7 +348,7 @@ export function ChatAtelier() {
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
       {/* Left: Chat Surface */}
       <div className="lg:col-span-8">
-        <div className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white">
+        <div className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white shadow-[0_4px_20px_rgba(17,38,23,0.08)]">
           <div className="flex items-center justify-between border-b border-[rgba(48,48,48,0.16)] px-5 py-3 text-xs text-[#5C584F]">
             <span className="uppercase tracking-[0.12em]">
               Konsultasi Pertanian
@@ -374,7 +374,7 @@ export function ChatAtelier() {
                   <div
                     className={`max-w-[86%] rounded-[4px] px-4 py-3.5 text-[15px] leading-relaxed md:max-w-[80%] ${
                       isUser
-                        ? "bg-[#20462B] text-[#F2EADA]"
+                        ? "bg-[#20462B] text-[#FFFFFF]"
                         : "border border-[rgba(48,48,48,0.16)] bg-[#F7F7F5] text-[#303030]"
                     }`}
                   >
@@ -430,7 +430,7 @@ export function ChatAtelier() {
                           onClick={() => handleRate(msg.id, 1)}
                           className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[3px] border px-2.5 py-1 text-xs transition-colors ${
                             msg.rated === 1
-                              ? "border-[#20462B] bg-[#20462B] text-[#F2EADA]"
+                              ? "border-[#20462B] bg-[#20462B] text-[#FFFFFF]"
                               : "border-[rgba(48,48,48,0.2)] bg-white text-[#5C584F] hover:text-[#303030]"
                           }`}
                         >
@@ -508,7 +508,7 @@ export function ChatAtelier() {
                 type="button"
                 onClick={() => submitQuestion(q)}
                 disabled={loading}
-                className="group flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[4px] border border-dashed border-[rgba(48,48,48,0.4)] px-3.5 py-2.5 text-left text-sm text-[#303030] transition-all hover:border-[#20462B] hover:bg-[#F2EADA]"
+                className="group flex min-h-[48px] w-full items-center justify-between gap-3 rounded-[4px] border border-dashed border-[rgba(48,48,48,0.4)] bg-white px-3.5 py-2.5 text-left text-sm text-[#303030] shadow-sm transition-all hover:border-[#20462B] hover:bg-[#F7F7F5]"
               >
                 <span>{q}</span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-[#5C584F] transition-transform group-hover:translate-x-1 group-hover:text-[#20462B]" />

@@ -30,8 +30,8 @@ export default function MetodologiPage() {
 
   if (error) {
     return (
-      <div className="bg-[#DFD7C9] px-5 py-16">
-        <div className="mx-auto max-w-4xl rounded-[4px] border border-red-400 bg-red-50 p-5 text-sm text-red-900">
+      <div className="bg-white px-6 py-16 md:px-12">
+        <div className="mx-auto max-w-[1400px] rounded-[4px] border border-red-400 bg-red-50 p-5 text-sm text-red-900">
           {error}
         </div>
       </div>
@@ -40,7 +40,7 @@ export default function MetodologiPage() {
 
   if (!audit) {
     return (
-      <div className="bg-[#DFD7C9] px-5 py-16 text-sm text-[#5C584F]">
+      <div className="bg-white px-5 py-16 text-sm text-[#5C584F]">
         Memuat ringkasan audit data &amp; hasil evaluasi model...
       </div>
     );
@@ -49,14 +49,14 @@ export default function MetodologiPage() {
   const { clustering, audit_findings, pest_summary } = audit;
 
   return (
-    <div className="bg-[#DFD7C9] px-5 py-12 md:px-10 md:py-16">
-      <div className="mx-auto max-w-6xl space-y-12">
+    <div className="bg-white px-6 py-12 md:px-12 md:py-16">
+      <div className="mx-auto max-w-[1400px] space-y-12">
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <ShieldCheck className="h-3.5 w-3.5 text-[#20462B]" />
             <span>Metodologi &amp; Audit Data</span>
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-semibold uppercase leading-tight tracking-[-0.02em] text-[#303030] md:text-5xl">
             Sumber Data &amp; Batasan Sistem
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
@@ -70,7 +70,7 @@ export default function MetodologiPage() {
         <section className="grid grid-cols-1 border-t border-b border-[rgba(48,48,48,0.2)] md:grid-cols-3">
           <div className="border-b border-[rgba(48,48,48,0.2)] py-7 md:border-b-0 md:border-r md:pr-6">
             <p className="eyebrow-tag">1. SEGMENTASI LAHAN</p>
-            <h2 className="mt-2 font-serif text-3xl font-light text-[#20462B]">
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#20462B]">
               Analisis Eksploratif ({clustering.silhouette_4feat})
             </h2>
             <p className="mt-3 text-sm text-[#5C584F]">
@@ -82,7 +82,7 @@ export default function MetodologiPage() {
 
           <div className="border-b border-[rgba(48,48,48,0.2)] py-7 md:border-b-0 md:border-r md:px-6">
             <p className="eyebrow-tag">2. PREDIKSI PANEN DINONAKTIFKAN</p>
-            <h2 className="mt-2 font-serif text-3xl font-light text-[#303030]">
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#303030]">
               Daya Prediksi Tidak Memadai
             </h2>
             <p className="mt-3 text-sm text-[#5C584F]">
@@ -98,7 +98,7 @@ export default function MetodologiPage() {
 
           <div className="py-7 md:pl-6">
             <p className="eyebrow-tag">3. HARGA ACUAN RESMI BPS</p>
-            <h2 className="mt-2 font-serif text-3xl font-light text-[#303030]">
+            <h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] text-[#303030]">
               Referensi Tahun 2025
             </h2>
             <p className="mt-3 text-sm text-[#5C584F]">
@@ -118,8 +118,8 @@ export default function MetodologiPage() {
         </section>
 
         {/* Detailed Audit List */}
-        <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-8">
-          <h2 className="font-serif text-2xl font-light text-[#303030] md:text-3xl">
+        <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white p-6 shadow-[0_4px_20px_rgba(17,38,23,0.08)] md:p-8">
+          <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#303030] md:text-3xl">
             Temuan Audit Dataset
           </h2>
           <div className="mt-4 divide-y divide-[rgba(48,48,48,0.16)] text-sm text-[#5C584F]">

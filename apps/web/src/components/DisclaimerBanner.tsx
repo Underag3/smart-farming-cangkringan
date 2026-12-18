@@ -12,7 +12,7 @@ export function DisclaimerBanner({
   return (
     <div
       role="note"
-      className="rounded-[4px] border border-dashed border-[#8D6E63] bg-[#F2EADA] p-4 text-[#303030]"
+      className="rounded-[4px] border border-dashed border-[#8D6E63] bg-white p-4 text-[#303030] shadow-[0_2px_12px_rgba(17,38,23,0.06)]"
     >
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" />

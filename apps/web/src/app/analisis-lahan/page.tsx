@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useState } from "react";
@@ -101,15 +101,15 @@ export default function AnalisisLahanPage() {
   };
 
   return (
-    <div className="bg-[#DFD7C9] px-5 py-12 md:px-10 md:py-16">
-      <div className="mx-auto max-w-6xl space-y-12">
+    <div className="bg-white px-6 py-12 md:px-12 md:py-16">
+      <div className="mx-auto max-w-[1400px] space-y-12">
         {/* Editorial Page Header */}
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
             <span>Analisis Kondisi Lahan</span>
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-semibold uppercase leading-tight tracking-[-0.02em] text-[#303030] md:text-5xl">
             Analisis Kesesuaian &amp; Kondisi Lahan
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
@@ -119,8 +119,8 @@ export default function AnalisisLahanPage() {
           </p>
         </BlurReveal>
 
-        {/* Form Container (#F2EADA hairline) */}
-        <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-10">
+        {/* Form Container (#FFFFFF hairline) */}
+        <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white p-6 shadow-[0_4px_20px_rgba(17,38,23,0.08)] md:p-10">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(48,48,48,0.16)] pb-5">
             <p className="text-xs uppercase tracking-[0.12em] text-[#5C584F]">
               Preset Data Lahan Cangkringan:
@@ -158,7 +158,7 @@ export default function AnalisisLahanPage() {
                   required
                   value={elevation}
                   onChange={(e) => setElevation(e.target.value)}
-                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 />
               </label>
 
@@ -172,7 +172,7 @@ export default function AnalisisLahanPage() {
                   required
                   value={ph}
                   onChange={(e) => setPh(e.target.value)}
-                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 />
               </label>
 
@@ -186,7 +186,7 @@ export default function AnalisisLahanPage() {
                   required
                   value={oc}
                   onChange={(e) => setOc(e.target.value)}
-                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 />
               </label>
 
@@ -200,7 +200,7 @@ export default function AnalisisLahanPage() {
                   required
                   value={ndvi}
                   onChange={(e) => setNdvi(e.target.value)}
-                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 />
               </label>
 
@@ -214,7 +214,7 @@ export default function AnalisisLahanPage() {
                   required
                   value={areaHa}
                   onChange={(e) => setAreaHa(e.target.value)}
-                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 />
               </label>
 
@@ -227,7 +227,7 @@ export default function AnalisisLahanPage() {
                   onChange={(e) =>
                     setIrrigation(e.target.value as IrrigationType | "")
                   }
-                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                  className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 >
                   <option value="Teknis">Irigasi Teknis</option>
                   <option value="Semi Teknis">Irigasi Semi Teknis</option>
@@ -264,21 +264,21 @@ export default function AnalisisLahanPage() {
               />
             )}
 
-            {/* 50/50 Split Segment Card (#20462B + #F2EADA) */}
+            {/* 50/50 Split Segment Card (#20462B + #FFFFFF) */}
             <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="flex flex-col justify-between rounded-[6px] bg-[#20462B] p-6 text-[#F2EADA] md:p-8">
+              <div className="flex flex-col justify-between rounded-[6px] bg-[#20462B] p-6 text-[#FFFFFF] shadow-[0_4px_20px_rgba(17,38,23,0.12)] md:p-8">
                 <div>
                   <p className="eyebrow-tag-light">
                     Gambaran Kelompok {result.exploratory_segment.id}
                   </p>
-                  <h2 className="mt-3 font-serif text-3xl font-light text-[#F2EADA]">
+                  <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.02em] text-[#FFFFFF]">
                     {result.exploratory_segment.name}
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-[#ADB19F]">
                     {result.exploratory_segment.description}
                   </p>
 
-                  <ul className="mt-6 space-y-2.5 border-t border-[#F2EADA]/15 pt-5 text-sm">
+                  <ul className="mt-6 space-y-2.5 border-t border-[#FFFFFF]/15 pt-5 text-sm">
                     {result.exploratory_segment.focus_recommendations.map((rec) => (
                       <li key={rec} className="flex items-start gap-2.5">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#ADB19F]" />
@@ -300,7 +300,7 @@ export default function AnalisisLahanPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA]">
+              <div className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white shadow-[0_4px_20px_rgba(17,38,23,0.08)]">
                 <img
                   src={SEGMENT_IMAGES[result.exploratory_segment.id]?.src || "/images/hero-merapi.jpg"}
                   alt={SEGMENT_IMAGES[result.exploratory_segment.id]?.alt || "Lahan Cangkringan"}
@@ -324,7 +324,7 @@ export default function AnalisisLahanPage() {
                         }`}
                       >
                         <p className="text-xs text-[#5C584F]">{k}</p>
-                        <p className="mt-1 font-serif text-2xl text-[#20462B]">
+                        <p className="mt-1 font-display text-2xl font-semibold tracking-[-0.02em] tabular-nums text-[#20462B]">
                           {v}
                         </p>
                       </div>
@@ -362,10 +362,10 @@ export default function AnalisisLahanPage() {
                   >
                     <div className="md:col-span-7">
                       <div className="flex flex-wrap items-baseline gap-3">
-                        <h3 className="font-serif text-3xl font-light text-[#303030]">
+                        <h3 className="font-display text-3xl font-semibold tracking-[-0.02em] text-[#303030]">
                           {crop.commodity}
                         </h3>
-                        <span className="rounded-[3px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] px-2.5 py-0.5 text-xs font-medium text-[#20462B]">
+                        <span className="rounded-[3px] border border-[rgba(48,48,48,0.2)] bg-white px-2.5 py-0.5 text-xs font-medium text-[#20462B]">
                           Skor {crop.score}/100 · {crop.tier}
                         </span>
                       </div>

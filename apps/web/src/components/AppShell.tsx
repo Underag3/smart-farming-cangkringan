@@ -1,11 +1,9 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, ArrowUp, Menu, X } from "lucide-react";
-import { api } from "@/lib/api";
-import type { HealthResponse } from "@/lib/types";
 
 const NAV_ITEMS = [
   { href: "/", label: "Beranda", num: "1" },
@@ -18,28 +16,8 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [offline, setOffline] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
-
-  useEffect(() => {
-    let active = true;
-    api
-      .health()
-      .then((res) => {
-        if (active) {
-          setHealth(res);
-          setOffline(false);
-        }
-      })
-      .catch(() => {
-        if (active) setOffline(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -58,43 +36,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone text-ink">
-      {/* Sticky Architectural Header */}
-      <header className="sticky top-0 z-40 border-b border-[rgba(48,48,48,0.18)] bg-[#F2EADA] font-serif">
-        {/* Desktop 5-cell horizontal hairline grid */}
-        <div className="hidden md:grid md:grid-cols-[220px_190px_1fr_180px_170px] md:h-[50px]">
-          <Link
-            href="/"
-            className="flex items-center px-5 text-lg font-medium tracking-tight text-[#303030] border-r border-[rgba(48,48,48,0.16)] transition-colors hover:text-[#20462B]"
-          >
-            TaniCerdas
-          </Link>
-
-          <div className="flex flex-col justify-center px-4 text-[13px] font-medium leading-tight text-[#5C584F] border-r border-[rgba(48,48,48,0.16)]">
-            <span className="text-[#303030]">Lereng Merapi</span>
-            <span>
-              {offline
-                ? "Backend Offline"
-                : health
-                  ? health.llm_configured
-                    ? "100 Lahan · LLM Aktif"
-                    : "100 Lahan · Mode Lokal"
-                  : "100 Lahan · Cangkringan"}
-            </span>
+    <div className="min-h-screen flex flex-col bg-white text-ink">
+      {/* Apple-Style Translucent Global Nav */}
+      <header className="sticky top-0 z-40 border-b border-black/[0.08] bg-white/85 backdrop-blur-md font-sans">
+        <div className="flex h-[48px] w-full items-center justify-between px-5 md:grid md:grid-cols-[1fr_auto_1fr] md:px-8">
+          {/* Left: Brand at top-left corner */}
+          <div className="flex items-center justify-self-start">
+            <Link
+              href="/"
+              className="inline-flex min-h-0 items-center text-[15px] font-semibold tracking-[-0.02em] text-[#1d1d1f] transition-opacity hover:opacity-75"
+            >
+              TaniCerdas
+            </Link>
           </div>
 
+          {/* Center: Clean Horizontal Nav Links */}
           <nav
             aria-label="Navigasi desktop"
-            className="flex items-center gap-6 px-6 text-[15px] font-medium text-[#5C584F] border-r border-[rgba(48,48,48,0.16)]"
+            className="hidden items-center justify-self-center gap-7 md:flex"
           >
-            {NAV_ITEMS.filter((i) => i.href !== "/analisis-lahan").map((item) => {
+            {NAV_ITEMS.map((item) => {
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`inline-flex items-center transition-colors hover:text-[#20462B] ${
-                    active ? "text-[#20462B] underline underline-offset-4" : ""
+                  className={`inline-flex min-h-0 items-center text-[12px] tracking-[-0.01em] transition-colors ${
+                    active
+                      ? "font-semibold text-[#1d1d1f]"
+                      : "font-normal text-[#1d1d1f]/75 hover:text-[#1d1d1f]"
                   }`}
                 >
                   {item.label}
@@ -103,112 +73,70 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
 
-          <Link
-            href="/analisis-lahan"
-            className="flex items-center justify-center bg-[#1A3822] text-[15px] font-medium text-[#F2EADA] transition-colors hover:bg-[#20462B]"
-          >
-            Analisis Lahan
-          </Link>
+          {/* Right: Pill CTA at top-right corner + Mobile Hamburger */}
+          <div className="flex items-center justify-self-end gap-2">
+            <Link
+              href="/#tanya-tani"
+              className="inline-flex min-h-0 items-center rounded-full bg-[#20462B] px-3.5 py-1.5 text-[12px] font-medium tracking-[-0.01em] text-white transition-colors hover:bg-[#1A3822]"
+            >
+              Konsultasi
+            </Link>
 
-          <Link
-            href="/#tanya-tani"
-            className="flex items-center justify-center border-l border-[rgba(48,48,48,0.16)] text-[15px] font-medium text-[#303030] transition-colors hover:bg-[#DFD7C9]/50"
-          >
-            Konsultasi
-          </Link>
-        </div>
-
-        {/* Mobile Header (< md) */}
-        <div className="flex h-[56px] items-center justify-between px-4 md:hidden">
-          <button
-            type="button"
-            onClick={() => setDrawerOpen((v) => !v)}
-            aria-label={drawerOpen ? "Tutup menu" : "Buka menu"}
-            className="flex h-10 w-10 min-h-[40px] items-center justify-center rounded-full bg-[#20462B] text-[#F2EADA]"
-          >
-            {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-
-          <Link
-            href="/"
-            className="flex items-center text-lg font-medium tracking-tight text-[#303030]"
-          >
-            TaniCerdas
-          </Link>
-
-          <Link
-            href="/analisis-lahan"
-            className="flex items-center text-[15px] font-medium text-[#303030] hover:text-[#20462B]"
-          >
-            Analisis Lahan
-          </Link>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((v) => !v)}
+              aria-label={drawerOpen ? "Tutup menu" : "Buka menu"}
+              className="inline-flex h-9 w-9 min-h-0 items-center justify-center rounded-full text-[#1d1d1f] transition-colors hover:bg-black/5 md:hidden"
+            >
+              {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Mobile Full-Height Dark Pine Drawer */}
+      {/* Mobile Apple-Style Frosted Fullscreen Menu */}
       {drawerOpen && (
-        <div className="fixed inset-0 top-[56px] z-40 flex md:hidden">
-          <div className="flex h-full w-[92%] max-w-sm flex-col justify-between bg-[#112617] text-[#F2EADA] shadow-2xl">
-            <nav className="flex flex-col px-6 pt-8">
-              {NAV_ITEMS.map((item) => {
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setDrawerOpen(false)}
-                    className={`py-2 font-serif text-[30px] font-light leading-tight transition-opacity ${
-                      active ? "text-[#ADB19F]" : "text-[#F2EADA] hover:opacity-80"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
+        <div className="fixed inset-0 top-[48px] z-40 flex flex-col justify-between bg-white/95 px-6 py-8 backdrop-blur-xl md:hidden">
+          <nav className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`inline-flex min-h-[44px] items-center font-display text-[26px] font-semibold tracking-[-0.02em] transition-colors ${
+                    active ? "text-[#20462B]" : "text-[#1d1d1f] hover:text-[#20462B]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
 
-            <div>
-              <div className="border-t border-[#F2EADA]/15 px-6 py-4 text-xs text-[#ADB19F]">
-                <p>Wilayah Cangkringan, Sleman</p>
-                <p className="mt-0.5 text-[#F2EADA]">
-                  100 Lahan · 451–899 mdpl · Regosol Merapi
-                </p>
-              </div>
-              <div className="border-t border-[#F2EADA]/15 px-6 py-4 text-xs text-[#ADB19F]">
-                <p>Status Layanan</p>
-                <p className="mt-0.5 text-[#F2EADA]">
-                  {offline
-                    ? "Backend Offline"
-                    : health?.llm_configured
-                      ? "LLM Aktif"
-                      : "Mode Lokal"}
-                </p>
-              </div>
-              <div className="grid grid-cols-2 border-t border-[#F2EADA]/15">
-                <Link
-                  href="/#tanya-tani"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[54px] items-center justify-center bg-[#F2EADA] text-sm font-medium text-[#303030]"
-                >
-                  Konsultasi
-                </Link>
-                <Link
-                  href="/analisis-lahan"
-                  onClick={() => setDrawerOpen(false)}
-                  className="flex min-h-[54px] items-center justify-center bg-[#1A3822] text-sm font-medium text-[#F2EADA]"
-                >
-                  Analisis Lahan
-                </Link>
-              </div>
+          <div className="space-y-4 border-t border-black/10 pt-5">
+            <div className="flex items-center justify-between text-xs text-[#6e6e73]">
+              <span>Lereng Merapi · 100 Lahan Sampel</span>
+              <span className="font-medium text-[#1d1d1f]">Cangkringan</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                href="/#tanya-tani"
+                onClick={() => setDrawerOpen(false)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-black/15 bg-white text-sm font-medium text-[#1d1d1f]"
+              >
+                Konsultasi
+              </Link>
+              <Link
+                href="/analisis-lahan"
+                onClick={() => setDrawerOpen(false)}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#20462B] text-sm font-medium text-white"
+              >
+                Analisis Lahan
+              </Link>
             </div>
           </div>
-
-          <button
-            type="button"
-            aria-label="Tutup panel menu"
-            onClick={() => setDrawerOpen(false)}
-            className="flex-1 bg-black/45"
-          />
         </div>
       )}
 
@@ -216,13 +144,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1">{children}</main>
 
       {/* Architectural Dark Pine Footer (#112617) */}
-      <footer className="bg-[#112617] text-[#F2EADA]">
-        <div className="mx-auto max-w-7xl px-6 py-16 md:px-10">
+      <footer className="bg-[#112617] text-[#FFFFFF]">
+        <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12">
           <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
             {/* Col 1: Quick Ask Box */}
             <div className="md:col-span-5">
               <p className="eyebrow-tag-light">Pertanyaan Cepat</p>
-              <h2 className="mt-4 max-w-sm font-serif text-3xl font-light leading-snug text-[#F2EADA]">
+              <h2 className="mt-4 max-w-sm font-display text-3xl font-semibold leading-snug tracking-[-0.02em] text-[#FFFFFF]">
                 Cari informasi lahan atau biaya tanam di Cangkringan
               </h2>
               <form
@@ -234,12 +162,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   value={quickQuery}
                   onChange={(e) => setQuickQuery(e.target.value)}
                   placeholder="Contoh: biaya tanam salak 0,4 hektar"
-                  className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-[#F2EADA] placeholder:text-[#ADB19F] focus:outline-none"
+                  className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-[#FFFFFF] placeholder:text-[#ADB19F] focus:outline-none"
                 />
                 <button
                   type="submit"
                   aria-label="Kirim pertanyaan cepat"
-                  className="flex h-10 w-10 min-h-[40px] shrink-0 items-center justify-center rounded-[4px] bg-[#F2EADA] text-[#112617] transition-colors hover:bg-[#DFD7C9]"
+                  className="flex h-10 w-10 min-h-[40px] shrink-0 items-center justify-center rounded-[4px] bg-white text-[#112617] transition-colors hover:bg-[#F5F5F4]"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -268,17 +196,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Col 3: Numbered Sitemap (1-5) */}
             <div className="md:col-span-4">
               <p className="text-xs text-[#ADB19F]">Menu Halaman</p>
-              <div className="mt-3 border-t border-[#F2EADA]/15">
+              <div className="mt-3 border-t border-[#FFFFFF]/15">
                 {NAV_ITEMS.map((item) => (
                   <Link
                     key={item.href}
                     href={item.href}
-                    className="group flex items-center gap-6 border-b border-[#F2EADA]/15 py-3.5 transition-colors hover:bg-[#F2EADA]/5"
+                    className="group flex items-center gap-6 border-b border-[#FFFFFF]/15 py-3.5 transition-colors hover:bg-[#FFFFFF]/5"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#F2EADA]/25 text-xs text-[#ADB19F] transition-colors group-hover:border-[#F2EADA] group-hover:text-[#F2EADA]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#FFFFFF]/25 text-xs text-[#ADB19F] transition-colors group-hover:border-[#FFFFFF] group-hover:text-[#FFFFFF]">
                       {item.num}
                     </span>
-                    <span className="text-lg font-normal text-[#F2EADA]">
+                    <span className="text-lg font-normal text-[#FFFFFF]">
                       {item.label}
                     </span>
                   </Link>
@@ -287,16 +215,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
 
-          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#F2EADA]/15 pt-6 text-xs text-[#ADB19F]">
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#FFFFFF]/15 pt-6 text-xs text-[#ADB19F]">
             <p>© TaniCerdas Cangkringan 2026</p>
             <div className="flex items-center gap-6">
-              <Link href="/metodologi" className="hover:text-[#F2EADA]">
+              <Link href="/metodologi" className="hover:text-[#FFFFFF]">
                 Audit Data &amp; Batasan
               </Link>
               <button
                 type="button"
                 onClick={scrollToTop}
-                className="inline-flex min-h-[36px] items-center gap-1.5 hover:text-[#F2EADA]"
+                className="inline-flex min-h-[36px] items-center gap-1.5 hover:text-[#FFFFFF]"
               >
                 <span>Kembali ke atas</span>
                 <ArrowUp className="h-3.5 w-3.5" />

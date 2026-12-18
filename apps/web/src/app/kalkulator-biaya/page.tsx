@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -79,14 +79,14 @@ function KalkulatorBiayaContent() {
         : "/images/crop-hortikultura.jpg";
 
   return (
-    <div className="bg-[#DFD7C9] px-5 py-12 md:px-10 md:py-16">
-      <div className="mx-auto max-w-6xl space-y-12">
+    <div className="bg-white px-6 py-12 md:px-12 md:py-16">
+      <div className="mx-auto max-w-[1400px] space-y-12">
         <BlurReveal immediate>
           <p className="eyebrow-tag">
             <span className="h-1.5 w-1.5 rounded-full bg-[#20462B]" />
             <span>Estimasi Biaya Usaha Tani</span>
           </p>
-          <h1 className="mt-3 font-serif text-4xl font-light uppercase leading-tight text-[#303030] md:text-6xl">
+          <h1 className="mt-3 font-display text-4xl font-semibold uppercase leading-tight tracking-[-0.02em] text-[#303030] md:text-5xl">
             Kalkulator Biaya Usaha Tani
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#5C584F]">
@@ -96,8 +96,8 @@ function KalkulatorBiayaContent() {
           </p>
         </BlurReveal>
 
-        {/* Controls (#F2EADA) */}
-        <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-8">
+        {/* Controls (#FFFFFF) */}
+        <section className="rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white p-6 shadow-[0_4px_20px_rgba(17,38,23,0.08)] md:p-8">
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <label className="block">
               <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#5C584F]">
@@ -106,7 +106,7 @@ function KalkulatorBiayaContent() {
               <select
                 value={commodity}
                 onChange={(e) => setCommodity(e.target.value)}
-                className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
               >
                 {(costs.length > 0
                   ? costs.map((c) => c.commodity)
@@ -142,7 +142,7 @@ function KalkulatorBiayaContent() {
                     }}
                     className={`min-h-[30px] rounded-[3px] px-2.5 text-xs font-medium ${
                       unit === "ha"
-                        ? "bg-[#20462B] text-[#F2EADA]"
+                        ? "bg-[#20462B] text-[#FFFFFF]"
                         : "border border-dashed border-[rgba(48,48,48,0.4)] text-[#5C584F]"
                     }`}
                   >
@@ -160,7 +160,7 @@ function KalkulatorBiayaContent() {
                     }}
                     className={`min-h-[30px] rounded-[3px] px-2.5 text-xs font-medium ${
                       unit === "m2"
-                        ? "bg-[#20462B] text-[#F2EADA]"
+                        ? "bg-[#20462B] text-[#FFFFFF]"
                         : "border border-dashed border-[rgba(48,48,48,0.4)] text-[#5C584F]"
                     }`}
                   >
@@ -173,7 +173,7 @@ function KalkulatorBiayaContent() {
                 step="any"
                 value={areaInput}
                 onChange={(e) => setAreaInput(e.target.value)}
-                className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
+                className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
               />
             </div>
           </div>
@@ -197,7 +197,7 @@ function KalkulatorBiayaContent() {
                     value={targetYield}
                     onChange={(e) => setTargetYield(e.target.value)}
                     aria-label="Target hasil panen ton per hektar"
-                    className="min-h-[44px] w-44 rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#DFD7C9]/45 px-3 text-base"
+                    className="min-h-[44px] w-44 rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3 text-base"
                   />
                   <span className="text-xs text-[#5C584F]">ton / ha</span>
                 </div>
@@ -223,10 +223,10 @@ function KalkulatorBiayaContent() {
           )}
         </section>
 
-        {/* Split Output (#20462B Left + #F2EADA Right) */}
+        {/* Split Output (#20462B Left + #FFFFFF Right) */}
         {estimate && (
           <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="flex flex-col justify-between overflow-hidden rounded-[6px] bg-[#20462B] text-[#F2EADA]">
+            <div className="flex flex-col justify-between overflow-hidden rounded-[6px] bg-[#20462B] text-[#FFFFFF] shadow-[0_4px_20px_rgba(17,38,23,0.12)]">
               <div className="relative h-44 w-full overflow-hidden">
                 <img
                   src={cropImage}
@@ -241,7 +241,7 @@ function KalkulatorBiayaContent() {
                   {estimate.commodity} · Varietas {estimate.variety} ·{" "}
                   {estimate.area_ha} ha
                 </p>
-                <p className="mt-5 font-serif text-4xl font-light text-[#F2EADA] md:text-5xl">
+                <p className="mt-5 font-display text-4xl font-semibold tracking-[-0.02em] tabular-nums text-[#FFFFFF] md:text-5xl">
                   {formatRupiah(estimate.scaled_cost.total)}
                 </p>
                 <p className="mt-2 text-xs text-[#ADB19F]">
@@ -249,12 +249,12 @@ function KalkulatorBiayaContent() {
                 </p>
 
                 {estimate.break_even && (
-                  <div className="mt-8 border-t border-[#F2EADA]/15 pt-5">
+                  <div className="mt-8 border-t border-[#FFFFFF]/15 pt-5">
                     <div className="flex items-center gap-2 text-xs uppercase tracking-[0.1em] text-[#ADB19F]">
                       <Calculator className="h-3.5 w-3.5" />
                       <span>Titik Impas Harga Jual</span>
                     </div>
-                    <p className="mt-2 font-serif text-3xl font-light text-[#F2EADA]">
+                    <p className="mt-2 font-display text-3xl font-semibold tracking-[-0.02em] tabular-nums text-[#FFFFFF]">
                       {formatRupiah(
                         estimate.break_even.break_even_price_rp_per_kg
                       )}{" "}
@@ -284,7 +284,7 @@ function KalkulatorBiayaContent() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-[#F2EADA] p-6 md:p-8">
+            <div className="flex flex-col justify-between rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white p-6 shadow-[0_4px_20px_rgba(17,38,23,0.08)] md:p-8">
               <div>
                 <p className="eyebrow-tag">Rincian Komponen Biaya</p>
                 <div className="mt-5 space-y-4">
@@ -317,7 +317,7 @@ function KalkulatorBiayaContent() {
                           {formatRupiah(row.val)} ({row.pct}%)
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 w-full bg-[#DFD7C9]">
+                      <div className="mt-1.5 h-2 w-full bg-[#EAEAE6]">
                         <div
                           className="h-full bg-[#20462B]"
                           style={{ width: `${Math.min(100, row.pct)}%` }}
@@ -360,14 +360,14 @@ function KalkulatorBiayaContent() {
                   className="border-b border-[rgba(48,48,48,0.2)] p-5 sm:border-r"
                 >
                   <div className="flex items-baseline justify-between">
-                    <h2 className="font-serif text-2xl font-light text-[#303030]">
+                    <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#303030]">
                       {item.commodity}
                     </h2>
                     <span className="text-xs text-[#5C584F]">
                       {item.variety}
                     </span>
                   </div>
-                  <p className="mt-2 font-serif text-2xl text-[#20462B]">
+                  <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] tabular-nums text-[#20462B]">
                     {formatRupiah(item.total_cost_per_ha)}
                   </p>
                   <p className="mt-2 text-xs text-[#5C584F]">
@@ -394,7 +394,7 @@ export default function KalkulatorBiayaPage() {
   return (
     <Suspense
       fallback={
-        <div className="bg-[#DFD7C9] px-5 py-16 text-sm text-[#5C584F]">
+        <div className="bg-white px-5 py-16 text-sm text-[#5C584F]">
           Memuat kalkulator RAB...
         </div>
       }
