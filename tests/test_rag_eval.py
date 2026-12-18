@@ -156,3 +156,35 @@ def test_model_routing_switches_on_limit_and_cooldown(monkeypatch: pytest.Monkey
         "gemini-3.8-flash",
     ):
         assert expected_model in configured
+
+
+def test_llm_total_budget_stops_slow_routing_and_falls_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import types
+    import packages.rag.chat_service as cs
+
+    cs.reset_model_cooldowns()
+    monkeypatch.setenv("LLM_API_KEY", "test-budget-key")
+    monkeypatch.setenv("LLM_MODELS", "model-a,model-b,model-c")
+    monkeypatch.setenv("LLM_TOTAL_BUDGET_SECONDS", "2")
+
+    calls: list[str] = []
+    clock = iter([100.0, 100.0, 100.0, 101.8, 101.8])
+
+    class FailingCompletions:
+        def create(self, *, model: str, **kwargs):
+            calls.append(model)
+            raise RuntimeError("Request timed out.")
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = types.SimpleNamespace(completions=FailingCompletions())
+
+    monkeypatch.setattr(cs, "OpenAI", FakeOpenAI)
+    monkeypatch.setattr(cs.time, "monotonic", lambda: next(clock, 105.0))
+
+    res = answer_question("Berapa biaya tanam padi per hektar?")
+    assert res["mode"] == "fallback"
+    assert calls == ["model-a"]
+    cs.reset_model_cooldowns()

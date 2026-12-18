@@ -317,10 +317,10 @@ def _call_llm_with_tools(
         raise RuntimeError("LLM_API_KEY belum diisi.")
 
     base_url = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").strip()
-    timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "12"))
+    timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "10"))
+    total_budget = float(os.getenv("LLM_TOTAL_BUDGET_SECONDS", "30"))
+    deadline = time.monotonic() + total_budget
     models = _ordered_models_by_health(get_configured_models())
-
-    client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout, max_retries=0)
 
     kb_context = "\n\n---\n\n".join(
         f"[Dokumen: {c['filename']} | Sumber: {c['source']}]\n{c['content']}" for c in chunks
@@ -348,6 +348,16 @@ def _call_llm_with_tools(
     last_exc: Exception | None = None
 
     for model in models:
+        remaining = deadline - time.monotonic()
+        if remaining <= 1.5:
+            logger.warning("Anggaran waktu routing LLM habis (%.1fs); beralih ke fallback.", total_budget)
+            break
+        client = OpenAI(
+            api_key=api_key,
+            base_url=base_url,
+            timeout=max(1.0, min(timeout, remaining)),
+            max_retries=0,
+        )
         try:
             answer, tools_used, citations = _call_single_model_with_tools(
                 client=client,

@@ -18,11 +18,15 @@ function getApiBase(): string {
   return "http://localhost:8000";
 }
 
-const DEFAULT_TIMEOUT_MS = 65_000;
+const DEFAULT_TIMEOUT_MS = 75_000;
 
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
-  const timeoutId = globalThis.setTimeout(() => controller.abort(), DEFAULT_TIMEOUT_MS);
+  let timedOut = false;
+  const timeoutId = globalThis.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, DEFAULT_TIMEOUT_MS);
 
   const callerSignal = init?.signal;
   const onCallerAbort = () => controller.abort();
@@ -62,6 +66,13 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
       throw new Error(message);
     }
     return (await res.json()) as T;
+  } catch (err) {
+    if (timedOut && !callerSignal?.aborted) {
+      throw new Error(
+        "Koneksi ke server melebihi batas waktu. Jika backend baru aktif dari mode tidur, tunggu beberapa detik lalu kirim ulang."
+      );
+    }
+    throw err;
   } finally {
     globalThis.clearTimeout(timeoutId);
     callerSignal?.removeEventListener("abort", onCallerAbort);
