@@ -2,8 +2,6 @@
 
 Platform konsultasi budidaya, analisis kesesuaian lahan hibrida, kalkulator RAB usaha tani, dan eksplorasi mikro-zonasi untuk petani dan penyuluh di Kecamatan Cangkringan, Sleman, Yogyakarta.
 
-> **Penyusun:** Mohammad Tyas Subianto — Program Studi Independen Vinix7 (Divisi Python Machine Learning & Data Engineering)
-
 ---
 
 ## Dokumentasi Teknis & Panduan AI
