@@ -116,5 +116,6 @@ docker compose up --build
 ```
 
 Untuk deployment terpisah gratis:
+- **Domain Produksi:** `https://smartfarm.us.ci`
 - **Backend (`deploy/huggingface/` / `apps/api/`):** Berjalan di **Hugging Face Spaces (Gradio SDK)** via `.github/workflows/ci-cd.yml` (atau via `apps/api/Dockerfile` di layanan container Python 3.12).
 - **Frontend (`apps/web`):** Deploy di **Vercel** dengan *Root Directory* `apps/web` dan mengisi environment variable `NEXT_PUBLIC_API_URL` mengarah ke URL backend publik.

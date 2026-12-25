@@ -103,10 +103,11 @@ Karena Hugging Face mewajibkan paket berbayar untuk Docker Space murni, backend 
   - `LLM_MODEL` = `gemini-3.1-flash-lite`
   - `LLM_MODELS` = `gemini-3.1-flash-lite,gemini-4-hydrogen,gemini-3-flash-preview,gemini-3.6-flash,gemini-3.8-flash`
   - `LLM_TIMEOUT_SECONDS` = `10`
-  - `CORS_ORIGINS` = `https://smart-farming-cangkringan.vercel.app` *(tanpa `/` di akhir)*
+  - `CORS_ORIGINS` = `https://smartfarm.us.ci,https://smart-farming-cangkringan.vercel.app` *(tanpa `/` di akhir)*
   - `CORS_ORIGIN_REGEX` = `https://.*\.vercel\.app`
 
 ### B. Frontend di Vercel
+- **Domain Produksi:** `https://smartfarm.us.ci`
 - **Root Directory:** `apps/web`
 - **Framework Preset:** `Next.js` *(bukan `Services`)*
 - **Environment Variable:** `NEXT_PUBLIC_API_URL` = Direct URL Hugging Face Space (`https://<username>-<space>.hf.space`, **tanpa `/` di akhir**).

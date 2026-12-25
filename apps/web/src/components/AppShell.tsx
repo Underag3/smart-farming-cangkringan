@@ -218,7 +218,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#FFFFFF]/15 pt-6 text-xs text-[#ADB19F]">
             <p>© TaniCerdas Cangkringan 2026</p>
             <div className="flex items-center gap-6">
-              <Link href="/metodologi" className="hover:text-[#FFFFFF]">
+              <Link
+                href="/metodologi"
+                className="inline-flex min-h-[36px] items-center hover:text-[#FFFFFF]"
+              >
                 Audit Data &amp; Batasan
               </Link>
               <button
