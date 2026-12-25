@@ -12,7 +12,7 @@ cakupan: Acuan harga resmi dan penjelasan fitur yang tidak diklaim sistem
 - **Produktivitas padi riil (BPS):** **4,635 ton / ha**
 
 ## Mengapa Sistem Tidak Menghitung Laba dari `Price_Data`?
-Pada dataset latihan Vinix (`Price_Data`, 360 baris), harga semua komoditas berada pada rata-rata **Rp 41.827-Rp 52.082 / kg** (rentang acak Rp 5.123-Rp 89.975 / kg). Angka tersebut tidak realistis untuk komoditas pangan seperti gabah atau jagung sehingga dilarang dipakai menghitung pendapatan petani.
+Pada dataset latihan (`Price_Data`, 360 baris), harga semua komoditas berada pada rata-rata **Rp 41.827-Rp 52.082 / kg** (rentang acak Rp 5.123-Rp 89.975 / kg). Angka tersebut tidak realistis untuk komoditas pangan seperti gabah atau jagung sehingga dilarang dipakai menghitung pendapatan petani.
 
 ## Mengapa Sistem Tidak Memprediksi Hasil Panen (`yield`)?
 Pengujian pada `ML_Dataset` (300 baris, April 2022-Mei 2025) dengan pembagian 80:20 dan validasi silang menunjukkan daya prediksi sangat rendah hingga negatif:

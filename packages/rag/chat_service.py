@@ -64,7 +64,7 @@ def _build_fallback_answer(
 
     if asked_profit_guard:
         parts.append(
-            "Sistem tidak menghitung estimasi pendapatan/laba dari Price_Data Vinix karena rata-rata harganya "
+            "Sistem tidak menghitung estimasi pendapatan/laba dari Price_Data karena rata-rata harganya "
             "tidak realistis (Rp 41.827-Rp 52.082/kg). Sebagai acuan resmi, gunakan harga gabah 2025 BPS Rp 7.081/kg, "
             "HPP GKP Rp 6.500/kg, atau HPP Jagung Rp 5.500/kg. [Price_Data Audit & BPS/Bapanas]"
         )

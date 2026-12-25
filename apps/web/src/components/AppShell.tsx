@@ -181,11 +181,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <p className="mt-1">Kecamatan Cangkringan, Sleman, DIY</p>
               </div>
               <div>
-                <p className="text-xs text-[#ADB19F]">Program &amp; Penyusun</p>
-                <p className="mt-1">Studi Independen Vinix7</p>
-                <p className="text-[#ADB19F]">Mohammad Tyas Subianto</p>
-              </div>
-              <div>
                 <p className="text-xs text-[#ADB19F]">Standar Data</p>
                 <p className="mt-1 text-[#ADB19F]">
                   Tanpa pelacakan · Perhitungan transparan · Acuan resmi BPS

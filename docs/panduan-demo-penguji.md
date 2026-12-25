@@ -1,6 +1,6 @@
 # Panduan Demo & Pengujian Lapangan — TaniCerdas Cangkringan
 
-Dokumen ini disiapkan untuk pendampingan oleh penyuluh pertanian (PPL) dan evaluasi oleh tim penguji Vinix7.
+Dokumen ini disiapkan untuk pendampingan oleh penyuluh pertanian (PPL) dan evaluasi oleh tim penguji.
 
 ## Alur Demo 5 Menit
 

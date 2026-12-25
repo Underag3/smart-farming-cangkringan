@@ -259,6 +259,7 @@ export default function AnalisisLahanPage() {
           <div className="media-blur-enter space-y-10">
             {result.ood_warnings.length > 0 && (
               <DisclaimerBanner
+                variant="warning"
                 title="Peringatan Input di Luar Sebaran Cangkringan"
                 message={result.ood_warnings.join(" ")}
               />

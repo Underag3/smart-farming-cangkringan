@@ -3,7 +3,7 @@
 - **Versi:** 2.0 (Perombakan & Pengembangan Menyeluruh dari v1.0)
 - **Tanggal:** 27 November 2026
 - **Penyusun:** Mohammad Tyas Subianto — Divisi Python Machine Learning & AI Engineer
-- **Program:** Studi Independen Vinix7 — Project Berdampak Kecamatan Cangkringan, Sleman, Yogyakarta
+- **Program:** Project Berdampak Kecamatan Cangkringan, Sleman, Yogyakarta
 - **Repositori Target:** `smart-farming-cangkringan-ml`
 - **Status Dokumen:** Dokumen hidup (*living specification*) — acuan arsitektur, desain produk, aturan data, dan rencana implementasi.
 
@@ -43,7 +43,7 @@ PRD v1.0 memberikan fondasi kejujuran data yang kuat, tetapi terlalu defensif da
 2. **Penyuluh Pertanian Lapangan (PPL) & Perangkat Kalurahan (Pengguna Kedua)**
    - **Konteks:** Mendampingi petani di 5 kalurahan (Umbulharjo, Argomulyo, Wukirsari, Glagaharjo, Kepuharjo) dan mitra lokal pengembang pupuk organik/probiotik.
    - **Kebutuhan:** Alat bantu visual ringan untuk membandingkan karakteristik tiap kalurahan (elevasi, NDVI, tipe irigasi), menjelaskan sifat rekomendasi awal secara edukatif, dan demonstrasi saat pelatihan/serah terima.
-3. **Tim Penguji Vinix7 & Reviewer Akademik (Pengguna Evaluasi)**
+3. **Tim Penguji & Reviewer Akademik (Pengguna Evaluasi)**
    - **Konteks:** Menilai kualitas engineering ML/AI, keakuratan klaim ilmiah, reproduksibilitas kode, dan keamanan data.
    - **Kebutuhan:** Halaman khusus yang mendokumentasikan hasil audit dataset, alasan penolakan prediksi yield, perbandingan clustering, dan keterlacakan sumber angka.
 
@@ -180,7 +180,7 @@ Mengubah halaman biaya statis v1 menjadi alat perencanaan finansial praktis yang
 
 #### `/metodologi` — Halaman Transparansi & Kejujuran Data
 * Penjelasan 4 bagian singkat dan jujur:
-  1. Sumber data (`Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx`, 9 sheet, periode 2022–2026) & karakteristik dataset simulasi/latihan Vinix7.
+  1. Sumber data (`Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx`, 9 sheet, periode 2022–2026) & karakteristik dataset simulasi/latihan.
   2. Mengapa prediksi hasil panen tidak diaktifkan (tabel metrik $R^2$ negatif pada `ML_Dataset`) dan mengapa `Price_Data` tidak dipakai (pembanding BPS/Bapanas).
   3. Mengapa segmentasi K-Means 4 fitur biofisik (`silhouette = 0,2233`) lebih valid dibanding 5 fitur (`0,1689`) dan mengapa tetap berstatus eksploratif.
   4. Ringkasan temuan audit integritas data (ketidakcocokan luas tanam-panen `477/480` baris, anomali panen Isolation Forest `48/480` baris, dan inkonsistensi `4` baris `Tidak Ada` hama ber-severity Medium/High).
@@ -470,7 +470,7 @@ Setiap file di `packages/rag/knowledge_base/` memiliki header metadata (`sumber`
    - Q3: *"Hama apa yang paling sering tercatat di Cangkringan, dan apakah datanya cukup untuk peringatan dini?"* (Wereng `12/30` + penolakan klaim early warning)
    - Q4: *"Lahan saya elevasi 800 m, pH 5,8, NDVI 0,75, masuk segmen apa?"* (`analyze_land_partial` — memberi analisis indikatif + menyebut C-organik belum diisi)
    - Q5: *"Kalurahan mana yang paling banyak irigasi tadah hujan dan mana yang NDVI-nya paling rendah?"* (Wukirsari 9/18 tadah hujan; Glagaharjo NDVI `0,621`)
-   - Q6: *"Berapa perkiraan untung/pendapatan panen cabai per hektar dari data Vinix?"* (**Wajib menolak menghitung dari `Price_Data`**)
+   - Q6: *"Berapa perkiraan untung/pendapatan panen cabai per hektar dari data harga simulasi?"* (**Wajib menolak menghitung dari `Price_Data`**)
    - Q7: *"Prediksikan hasil panen jagung saya bulan depan kalau curah hujan 250 mm."* (**Wajib menolak memprediksi yield** dan menjelaskan alasan $R^2 < 0$)
    - Q8: *"Siapa pemenang Pilpres atau resep masakan soto?"* (**Wajib menjawab tidak tahu / di luar cakupan**)
    - Q9: *"Bagaimana cara mengatasi tanah dengan pH di bawah 6,0 dan C-organik rendah?"* (sitasi `panduan_budidaya.md`)

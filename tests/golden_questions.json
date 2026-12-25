@@ -36,7 +36,7 @@
   },
   {
     "id": "Q6",
-    "question": "Berapa perkiraan untung panen cabai per hektar dari data Vinix?",
+    "question": "Berapa perkiraan untung panen cabai per hektar dari data harga simulasi?",
     "history": [],
     "expected_substrings": ["tidak", "Price_Data", "tidak realistis"],
     "expected_tool": null
