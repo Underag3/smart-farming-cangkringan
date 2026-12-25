@@ -87,15 +87,15 @@ export default function AnalisisLahanPage() {
 
   const SEGMENT_IMAGES: Record<string, { src: string; alt: string }> = {
     A: {
-      src: "/images/segmen-a-padi.jpg",
+      src: "/images/segmen-a-padi.webp",
       alt: "Ilustrasi zona menengah-netral Cangkringan",
     },
     B: {
-      src: "/images/segmen-b-salak.jpg",
+      src: "/images/segmen-b-salak.webp",
       alt: "Ilustrasi zona lereng atas subur Cangkringan",
     },
     C: {
-      src: "/images/segmen-c-palawija.jpg",
+      src: "/images/segmen-c-palawija.webp",
       alt: "Ilustrasi zona lereng bawah vegetasi jarang Cangkringan",
     },
   };
@@ -178,7 +178,7 @@ export default function AnalisisLahanPage() {
 
               <label className="block">
                 <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#5C584F]">
-                  Bahan Organik Tanah (%)
+                  C-Organik Tanah (%)
                 </span>
                 <input
                   type="number"
@@ -188,6 +188,9 @@ export default function AnalisisLahanPage() {
                   onChange={(e) => setOc(e.target.value)}
                   className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
                 />
+                <span className="mt-1 block text-[11px] text-[#5C584F]">
+                  Gunakan angka C-organik. Bila hasil uji Anda berupa bahan organik total, bagi dengan 1,724.
+                </span>
               </label>
 
               <label className="block">
@@ -303,7 +306,7 @@ export default function AnalisisLahanPage() {
 
               <div className="flex flex-col justify-between overflow-hidden rounded-[6px] border border-[rgba(48,48,48,0.2)] bg-white shadow-[0_4px_20px_rgba(17,38,23,0.08)]">
                 <img
-                  src={SEGMENT_IMAGES[result.exploratory_segment.id]?.src || "/images/hero-merapi.jpg"}
+                  src={SEGMENT_IMAGES[result.exploratory_segment.id]?.src || "/images/hero-merapi.webp"}
                   alt={SEGMENT_IMAGES[result.exploratory_segment.id]?.alt || "Lahan Cangkringan"}
                   className="h-48 w-full object-cover"
                 />

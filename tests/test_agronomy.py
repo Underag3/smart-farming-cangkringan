@@ -101,3 +101,21 @@ def test_land_analyzer_rejects_nan_and_partial_errors() -> None:
     partial_res = analyze_land_partial(elevation_m=650.0, soil_ph=6.4, irrigation="Teknis")
     assert partial_res["is_partial"] is True
     assert "Teknis" in partial_res["closest_segment"]["note"]
+
+
+def test_suitability_hard_cap_for_out_of_tolerance_inputs() -> None:
+    from packages.agronomy.cost_calculator import get_cost_lookup
+    from packages.agronomy.suitability import score_commodities
+
+    cl = get_cost_lookup()
+    # Puncak gunung (2.900 m) -> semua komoditas wajib "Perlu Penyesuaian" & skor <= 49
+    high_elev = score_commodities(2900.0, 6.2, 2.5, 0.7, 1.0, "Teknis", cl)
+    assert all(item["tier"] == "Perlu Penyesuaian" and item["score"] <= 49 for item in high_elev)
+
+    # Tanah sangat masam (pH 3.0) -> semua komoditas wajib "Perlu Penyesuaian" & skor <= 49
+    low_ph = score_commodities(600.0, 3.0, 2.5, 0.7, 1.0, "Teknis", cl)
+    assert all(item["tier"] == "Perlu Penyesuaian" and item["score"] <= 49 for item in low_ph)
+
+    # Dua faktor di luar toleransi -> skor <= 35
+    both_out = score_commodities(2900.0, 3.0, 2.5, 0.7, 1.0, "Teknis", cl)
+    assert all(item["tier"] == "Perlu Penyesuaian" and item["score"] <= 35 for item in both_out)

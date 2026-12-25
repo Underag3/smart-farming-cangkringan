@@ -1,6 +1,6 @@
 # 03 — Referensi API REST & Arsitektur Hybrid RAG
 
-Dokumen ini merinci seluruh kontrak endpoint backend FastAPI ([apps/api/main.py](apps/api/main.py)), skema validasi Pydantic v2 ([apps/api/schemas.py](apps/api/schemas.py)), serta cara kerja sistem tanya-jawab Hybrid RAG + Tool-Calling di `packages/rag/`.
+Dokumen ini merinci seluruh kontrak endpoint backend FastAPI ([apps/api/main.py](../apps/api/main.py)), skema validasi Pydantic v2 ([apps/api/schemas.py](../apps/api/schemas.py)), serta cara kerja sistem tanya-jawab Hybrid RAG + Tool-Calling di `packages/rag/`.
 
 ---
 
@@ -21,9 +21,9 @@ Dokumen ini merinci seluruh kontrak endpoint backend FastAPI ([apps/api/main.py]
   }
   ```
 
-### B. Segmentasi & Analisis Lahan ([apps/api/routers/land.py](apps/api/routers/land.py))
+### B. Segmentasi & Analisis Lahan ([apps/api/routers/land.py](../apps/api/routers/land.py))
 - **`GET /api/v1/segments`**
-  - Mengembalikan isi [profil_segmen.json](apps/api/artifacts/profil_segmen.json) (profil segmen A/B/C, centroid, `feature_bounds`, serta disclaimer).
+  - Mengembalikan isi [profil_segmen.json](../apps/api/artifacts/profil_segmen.json) (profil segmen A/B/C, centroid, `feature_bounds`, serta disclaimer).
 - **`POST /api/v1/land/analyze`**
   - Body request (`LandAnalyzeRequest`):
     - `elevation_m`: float (`0` s.d. `3000`, wajib)
@@ -39,7 +39,7 @@ Dokumen ini merinci seluruh kontrak endpoint backend FastAPI ([apps/api/main.py]
     - `commodity_suitability` (skor `0–100`, tier, alasan, dan estimasi biaya untuk `area_ha` bagi 6 komoditas)
     - `whatsapp_summary` (ringkasan teks siap kirim ke WhatsApp)
 
-### C. Biaya Usaha Tani & Titik Impas ([apps/api/routers/cost.py](apps/api/routers/cost.py))
+### C. Biaya Usaha Tani & Titik Impas ([apps/api/routers/cost.py](../apps/api/routers/cost.py))
 - **`GET /api/v1/costs`**
   - Mengembalikan rincian biaya per hektar (`Cost_Data`) untuk 6 komoditas, `official_bps_benchmarks`, serta `price_rejection_note`.
 - **`POST /api/v1/cost/estimate`**
@@ -49,13 +49,13 @@ Dokumen ini merinci seluruh kontrak endpoint backend FastAPI ([apps/api/main.py]
     - `target_yield_ton_per_ha`: float (`> 0` s.d. `100`, opsional — bila diisi, backend menghitung `break_even_price_rp_per_kg`)
   - Error `422`: bila `commodity` tidak dikenal (contoh `"Bawang Putih"` atau `"Cabai Rawit"` ditolak secara eksplisit agar tidak salah mencocokkan `"bawang"` / `"cabai"`).
 
-### D. Profil Wilayah, Cuaca, Hama, dan Audit ([apps/api/routers/regions.py](apps/api/routers/regions.py))
+### D. Profil Wilayah, Cuaca, Hama, dan Audit ([apps/api/routers/regions.py](../apps/api/routers/regions.py))
 - **`GET /api/v1/regions`**
   - Mengembalikan `dataset_meta`, ringkasan `regions` (5 kalurahan), `sample_plots` (100 titik koordinat anonim `CGK001–CGK100`), `weather_summary` (60 bulan), dan `pest_summary` (30 baris).
 - **`GET /api/v1/audit`**
   - Mengembalikan ringkasan clustering (`silhouette_4feat` `0,2233` vs `silhouette_5feat_legacy` `0,1689`), temuan audit (`planting_harvest`, `yield_prediction_rejection`, `price_data_rejection`, `official_bps_benchmarks`), dan `pest_summary`.
 
-### E. Asisten Chat & Feedback ([apps/api/routers/chat.py](apps/api/routers/chat.py))
+### E. Asisten Chat & Feedback ([apps/api/routers/chat.py](../apps/api/routers/chat.py))
 - **`POST /api/v1/chat`**
   - Body request (`ChatRequest`):
     - `question`: string (`2–600` karakter, wajib)
@@ -72,8 +72,8 @@ Dokumen ini merinci seluruh kontrak endpoint backend FastAPI ([apps/api/main.py]
 
 Sistem chat dirancang agar **angka tidak pernah dikarang oleh LLM**:
 
-### A. Retrieval Leksikal Hibrida ([packages/rag/retriever.py](packages/rag/retriever.py))
-1. Membaca 6 dokumen Markdown kurasi di [packages/rag/knowledge_base/](packages/rag/knowledge_base/):
+### A. Retrieval Leksikal Hibrida ([packages/rag/retriever.py](../packages/rag/retriever.py))
+1. Membaca 6 dokumen Markdown kurasi di [packages/rag/knowledge_base/](../packages/rag/knowledge_base/):
    - `biaya.md`
    - `hama_dan_cuaca.md`
    - `harga_acuan_bps.md`
@@ -87,7 +87,7 @@ Sistem chat dirancang agar **angka tidak pernah dikarang oleh LLM**:
    - `TfidfVectorizer(ngram_range=(1, 2))` + *cosine similarity*
 5. Menggabungkan peringkat dengan **Reciprocal Rank Fusion (RRF)** (`k_rrf = 60.0`), menyaring noise (`bm25_val < 1.5 and tfidf_val < 0.12`), dan mengembalikan `top_k = 4` potongan paling relevan.
 
-### B. Tool-Calling Deterministik ([packages/rag/tools.py](packages/rag/tools.py))
+### B. Tool-Calling Deterministik ([packages/rag/tools.py](../packages/rag/tools.py))
 LLM dibekali 3 tool deterministik (maksimal 3 putaran tool-call per pertanyaan):
 1. `calculate_farming_cost(commodity, area_ha, target_yield_ton_per_ha)` → menghitung rincian RAB eksak dari `Cost_Data`.
 2. `analyze_land_partial(elevation_m, soil_ph, organic_carbon, ndvi, irrigation)` → memperkirakan segmen terdekat dari parameter parsial menggunakan jarak z-score standar.
@@ -95,8 +95,8 @@ LLM dibekali 3 tool deterministik (maksimal 3 putaran tool-call per pertanyaan):
 
 Jika LLM tidak aktif atau gagal, `heuristic_tool_dispatch` menjalankan deteksi aturan berbasis kata kunci sehingga jawaban fallback tetap memakai angka eksak dari tool.
 
-### C. Multi-Model Routing, Cooldown, & Budget Waktu ([packages/rag/chat_service.py](packages/rag/chat_service.py))
+### C. Multi-Model Routing, Cooldown, & Budget Waktu ([packages/rag/chat_service.py](../packages/rag/chat_service.py))
 - Mendukung banyak model melalui `LLM_MODELS` (dipisah koma) atau fallback daftar default Gemini (`gemini-3.1-flash-lite`, `gemini-4-hydrogen`, `gemini-3-flash-preview`, `gemini-3.6-flash`, `gemini-3.8-flash`).
 - Jika satu model mengembalikan error (429 rate limit, 404, 5xx, timeout), model tersebut ditandai **cooldown** di memori (`120s` untuk limit/quota, `300s` untuk 404, `60s` untuk 5xx/timeout, `30s` lainnya) dan request langsung dialihkan ke model berikutnya.
-- **Anggaran Waktu Total (`LLM_TOTAL_BUDGET_SECONDS`, default `30` detik):** Mencegah request menunggu semua model timeout berurutan terlalu lama; begitu sisa waktu `<= 1.5` detik, sistem langsung beralih ke `_build_fallback_answer` sebelum batas timeout frontend (`75` detik di [apps/web/src/lib/api.ts](apps/web/src/lib/api.ts)) terlampaui.
+- **Anggaran Waktu Total (`LLM_TOTAL_BUDGET_SECONDS`, default `30` detik):** Mencegah request menunggu semua model timeout berurutan terlalu lama; begitu sisa waktu `<= 1.5` detik, sistem langsung beralih ke `_build_fallback_answer` sebelum batas timeout frontend (`75` detik di [apps/web/src/lib/api.ts](../apps/web/src/lib/api.ts)) terlampaui.
 - **Prompt Guardrail:** `SYSTEM_PROMPT` melarang keras penggunaan `Price_Data`, melarang prediksi tonase panen, mewajibkan penyebutan sumber `[...]`, serta melarang sintaks LaTeX `$R^2$` (wajib Unicode `R²`, `m²`, `°C`).

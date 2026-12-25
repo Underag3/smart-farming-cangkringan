@@ -1,6 +1,6 @@
 # 02 — Audit Data, Evaluasi Machine Learning, dan Batasan Ilmiah
 
-Dokumen ini merupakan **referensi utama untuk pembuatan laporan akademik/program** dan **pagar pembatas ilmiah bagi AI/LLM**. Seluruh angka di bawah ini diambil langsung dari artefak teraudit di [apps/api/artifacts/data_ringkas.json](apps/api/artifacts/data_ringkas.json), [apps/api/artifacts/profil_segmen.json](apps/api/artifacts/profil_segmen.json), serta implementasi kode di `packages/agronomy/`.
+Dokumen ini merupakan **referensi utama untuk pembuatan laporan akademik/program** dan **pagar pembatas ilmiah bagi AI/LLM**. Seluruh angka di bawah ini diambil langsung dari artefak teraudit di [apps/api/artifacts/data_ringkas.json](../apps/api/artifacts/data_ringkas.json), [apps/api/artifacts/profil_segmen.json](../apps/api/artifacts/profil_segmen.json), serta implementasi kode di `packages/agronomy/`.
 
 ---
 
@@ -49,22 +49,22 @@ Nilai *silhouette score* `0,2233` secara statistik menunjukkan bahwa kondisi lah
 | **C** | Zona Lereng Bawah Vegetasi Jarang | 22 | 553,27 | 5,97 | 2,43 | 0,577 | Elevasi lebih rendah, NDVI terendah, pH agak asam; prioritas pembenahan bahan organik dan cek ketersediaan irigasi. |
 
 ### Out-of-Distribution (OOD) Guard
-Di [packages/agronomy/land_analyzer.py](packages/agronomy/land_analyzer.py), setiap input pengguna yang valid secara fisik (mis. elevasi 0–3000 m) tetapi berada di luar rentang observasi 100 lahan sampel (`elevasi 451–899 m`, `pH 5,54–6,80`, `C-organik 1,51–3,48%`, `NDVI 0,459–0,887`, `luas 0,21–2,0 ha`) **tidak ditolak**, melainkan diberi peringatan eksplisit dalam `ood_warnings` agar diverifikasi oleh Penyuluh Pertanian Lapangan (PPL).
+Di [packages/agronomy/land_analyzer.py](../packages/agronomy/land_analyzer.py), setiap input pengguna yang valid secara fisik (mis. elevasi 0–3000 m) tetapi berada di luar rentang observasi 100 lahan sampel (`elevasi 451–899 m`, `pH 5,54–6,80`, `C-organik 1,51–3,48%`, `NDVI 0,459–0,887`, `luas 0,21–2,0 ha`) **tidak ditolak**, melainkan diberi peringatan eksplisit dalam `ood_warnings` agar diverifikasi oleh Penyuluh Pertanian Lapangan (PPL).
 
 ---
 
 ## 3. Mesin Aturan Kesesuaian 6 Komoditas (`suitability.py`)
 
-Untuk menghindari klaim prediksi panen yang tidak valid, rekomendasi komoditas dibangun secara **hibrida deterministik** berdasarkan panduan Kementan/BSIP (`CropRule` di [packages/agronomy/suitability.py](packages/agronomy/suitability.py)), bukan regresi black-box:
+Untuk menghindari klaim prediksi panen yang tidak valid, rekomendasi komoditas dibangun secara **hibrida deterministik** berdasarkan panduan Kementan/BSIP (`CropRule` di [packages/agronomy/suitability.py](../packages/agronomy/suitability.py)), bukan regresi black-box:
 
 1. **Padi (`IR64`):** Elevasi optimal `0–650 m` (toleransi `0–1000 m`), pH optimal `5,5–6,5`, kebutuhan air `high` (butuh irigasi teknis/semi teknis).
 2. **Jagung (`Bisi 18`):** Elevasi optimal `0–900 m` (toleransi `0–1200 m`), pH optimal `5,8–7,0`, kebutuhan air `low` (adaptif lahan tadah hujan).
 3. **Salak Pondoh (`Pondoh Sleman`):** Elevasi optimal `400–800 m`, pH optimal `5,5–6,5`, menyukai C-organik tinggi, kebutuhan air `medium`.
 4. **Cabai Merah (`Keriting Lokal`):** Elevasi optimal `0–900 m`, pH optimal `6,0–7,0`, menyukai C-organik tinggi, kebutuhan air `medium`.
 5. **Tomat (`Servo`):** Elevasi optimal `450–1000 m`, pH optimal `6,0–6,5`, menyukai C-organik tinggi, kebutuhan air `medium`.
-6. **Bawang Merah (`Tajuk`):** Elevasi optimal `0–850 m` (toleransi `0–1200 m`), pH optimal `5,6–6,8`, kebutuhan air `medium`.
+6. **Bawang Merah (`Tajuk`):** Elevasi optimal `0–550 m` (toleransi `0–750 m`), pH optimal `5,6–6,5` (toleransi `5,2–7,0`), kebutuhan air `low`.
 
-Hasil skor (`0–100`) dikelompokkan ke tiga tingkat: **Sangat Cocok** (`>= 78`), **Cukup Cocok** (`58–77`), dan **Perlu Penyesuaian** (`< 58`).
+Hasil skor (`0–100`) dikelompokkan ke tiga tingkat: **Sangat Cocok** (`>= 82`), **Cukup Cocok** (`65–81`), dan **Perlu Penyesuaian** (`< 65`). Apabila elevasi atau pH berada di luar rentang toleransi, skor otomatis dibatasi (`<= 49` untuk satu faktor di luar toleransi, `<= 35` untuk keduanya) dan dipaksa menjadi **Perlu Penyesuaian**.
 
 ---
 

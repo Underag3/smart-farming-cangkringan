@@ -22,8 +22,10 @@ function KalkulatorBiayaContent() {
   const [commodity, setCommodity] = useState(initialCrop);
   const [unit, setUnit] = useState<"ha" | "m2">("ha");
   const [areaInput, setAreaInput] = useState(initialArea);
-  const [targetYield, setTargetYield] = useState("4.635");
-  const [useBep, setUseBep] = useState(true);
+  const [targetYield, setTargetYield] = useState(
+    initialCrop === "Padi" ? "4.635" : ""
+  );
+  const [useBep, setUseBep] = useState(initialCrop === "Padi");
 
   const [estimate, setEstimate] = useState<CostEstimateResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,10 +75,10 @@ function KalkulatorBiayaContent() {
 
   const cropImage =
     commodity === "Padi"
-      ? "/images/segmen-a-padi.jpg"
+      ? "/images/segmen-a-padi.webp"
       : commodity === "Salak Pondoh"
-        ? "/images/segmen-b-salak.jpg"
-        : "/images/crop-hortikultura.jpg";
+        ? "/images/segmen-b-salak.webp"
+        : "/images/crop-hortikultura.webp";
 
   return (
     <div className="bg-white px-6 py-12 md:px-12 md:py-16">
@@ -105,7 +107,17 @@ function KalkulatorBiayaContent() {
               </span>
               <select
                 value={commodity}
-                onChange={(e) => setCommodity(e.target.value)}
+                onChange={(e) => {
+                  const nextCrop = e.target.value;
+                  setCommodity(nextCrop);
+                  if (nextCrop === "Padi") {
+                    setTargetYield("4.635");
+                    setUseBep(true);
+                  } else {
+                    setTargetYield("");
+                    setUseBep(false);
+                  }
+                }}
                 className="mt-1.5 min-h-[48px] w-full rounded-[4px] border border-[rgba(48,48,48,0.24)] bg-[#F7F7F5] px-3.5 text-base text-[#303030] focus:border-[#20462B] focus:outline-none"
               >
                 {(costs.length > 0

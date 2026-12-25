@@ -46,7 +46,7 @@ Dokumen ini adalah **kontrak kerja wajib** bagi setiap AI/LLM coding assistant (
 | Training & Export Artefak ML | `ml/train_and_export.py` | Membutuhkan file Excel mentah lokal (`*.xlsx`) |
 | Verifikasi Artefak ML | `ml/verify_artifacts.py` | Validasi centroid A/B/C & checksum `Cost_Data` |
 | Klien API Frontend | `apps/web/src/lib/api.ts` | Memakai `NEXT_PUBLIC_API_URL`, timeout 75s + error ramah |
-| Halaman Frontend (Next.js 14) | `apps/web/src/app/**/page.tsx` | `/`, `/analisis-lahan`, `/kalkulator-biaya`, `/peta-kalurahan`, `/metodologi` |
+| Halaman Frontend (Next.js 16) | `apps/web/src/app/**/page.tsx` | `/`, `/analisis-lahan`, `/kalkulator-biaya`, `/peta-kalurahan`, `/metodologi` |
 | Komponen Chat UI | `apps/web/src/components/ChatAtelier.tsx` | Menjaga pesan, tipe animasi, sitasi, dan feedback |
 | Entrypoint Hugging Face Space | `deploy/huggingface/app.py` | Gradio SDK + `gr.mount_gradio_app` + `GRADIO_SSR_MODE=false` |
 | Pipeline CI/CD GitHub | `.github/workflows/ci-cd.yml` | `backend-check`, `frontend-check`, dan deploy otomatis ke HF Space |

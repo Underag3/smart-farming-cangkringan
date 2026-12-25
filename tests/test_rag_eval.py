@@ -170,7 +170,7 @@ def test_llm_total_budget_stops_slow_routing_and_falls_back(
     monkeypatch.setenv("LLM_TOTAL_BUDGET_SECONDS", "2")
 
     calls: list[str] = []
-    clock = iter([100.0, 100.0, 100.0, 101.8, 101.8])
+    clock = iter([100.0, 100.0, 100.0, 100.0, 101.8, 101.8])
 
     class FailingCompletions:
         def create(self, *, model: str, **kwargs):
@@ -187,4 +187,58 @@ def test_llm_total_budget_stops_slow_routing_and_falls_back(
     res = answer_question("Berapa biaya tanam padi per hektar?")
     assert res["mode"] == "fallback"
     assert calls == ["model-a"]
+    cs.reset_model_cooldowns()
+
+
+def test_indonesian_thousands_area_parser_and_tool_deadline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import types
+    from packages.rag.tools import _extract_area_ha
+    import packages.rag.chat_service as cs
+
+    assert _extract_area_ha("biaya tanam padi 1.000 m²") == 0.1
+    assert _extract_area_ha("biaya tanam padi 2.500 m2") == 0.25
+    assert _extract_area_ha("biaya tanam padi 1.250,5 m2") == 0.125
+    assert _extract_area_ha("biaya tanam salak 0,4 ha") == 0.4
+    assert _extract_area_ha("biaya tanam salak 0.4 ha") == 0.4
+
+    # Verify fallback computes Rp 1.431.843 (not Rp 1.431) for 1.000 m2 Padi
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    fallback = answer_question("Berapa biaya tanam padi 1.000 m²?")
+    assert "1.431.843" in fallback["answer"]
+
+    # Verify deadline also halts subsequent tool-call rounds inside a single model
+    cs.reset_model_cooldowns()
+    monkeypatch.setenv("LLM_API_KEY", "test-round-key")
+    monkeypatch.setenv("LLM_MODELS", "model-a")
+    monkeypatch.setenv("LLM_TOTAL_BUDGET_SECONDS", "5")
+    round_calls = 0
+
+    class ToolLoopCompletions:
+        def create(self, *, model: str, **kwargs):
+            nonlocal round_calls
+            round_calls += 1
+            tc = types.SimpleNamespace(
+                id="call_1",
+                function=types.SimpleNamespace(
+                    name="calculate_farming_cost",
+                    arguments='{"commodity":"Padi","area_ha":1}',
+                ),
+            )
+            msg = types.SimpleNamespace(content="", tool_calls=[tc])
+            return types.SimpleNamespace(choices=[types.SimpleNamespace(message=msg)])
+
+    class FakeOpenAI:
+        def __init__(self, **kwargs):
+            self.chat = types.SimpleNamespace(completions=ToolLoopCompletions())
+
+    # First 3 reads = 100.0 (start/loop/round 1), next reads jump past deadline (104.0 -> remaining 1.0 <= 1.5)
+    clock = iter([100.0, 100.0, 100.0, 100.0, 104.0, 104.0])
+    monkeypatch.setattr(cs, "OpenAI", FakeOpenAI)
+    monkeypatch.setattr(cs.time, "monotonic", lambda: next(clock, 110.0))
+
+    res = answer_question("Berapa biaya tanam padi per hektar?")
+    assert res["mode"] == "fallback"
+    assert round_calls == 1
     cs.reset_model_cooldowns()

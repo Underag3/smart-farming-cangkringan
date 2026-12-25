@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <div>
                 <p className="text-xs text-[#ADB19F]">Standar Data</p>
                 <p className="mt-1 text-[#ADB19F]">
-                  Tanpa pelacakan · Perhitungan transparan · Acuan resmi BPS
+                  Tanpa akun &amp; cookie iklan · Perhitungan transparan · Acuan resmi BPS
                 </p>
               </div>
             </div>

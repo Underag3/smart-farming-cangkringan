@@ -44,7 +44,7 @@ const SPACE_TABS = [
     id: "seg-a",
     label: "Kelompok A · Tanah Netral",
     subtitle: "42 Lahan · Ketinggian Sedang & Tanah Netral",
-    image: "/images/segmen-a-padi.jpg",
+    image: "/images/segmen-a-padi.webp",
     imageAlt: "Persawahan padi bertingkat dengan saluran irigasi batu di lereng Merapi",
     description:
       "Ketinggian rata-rata 654 m dengan pH tanah paling mendekati netral (6,56) dan vegetasi cukup rapat (NDVI 0,694). Cocok untuk padi, jagung, atau sayuran bila irigasi lancar.",
@@ -61,7 +61,7 @@ const SPACE_TABS = [
     id: "seg-b",
     label: "Kelompok B · Lereng Atas",
     subtitle: "36 Lahan · Subur & Tanaman Rapat",
-    image: "/images/segmen-b-salak.jpg",
+    image: "/images/segmen-b-salak.webp",
     imageAlt: "Kebun Salak Pondoh rapat di tanah vulkanik lereng Merapi",
     description:
       "Berada pada ketinggian lebih tinggi (rata-rata 764 m) dengan bahan organik tertinggi (2,66%) dan pH agak masam (5,94). Sesuai untuk Salak Pondoh dan kebun lereng.",
@@ -78,7 +78,7 @@ const SPACE_TABS = [
     id: "seg-c",
     label: "Kelompok C · Lahan Terbuka",
     subtitle: "22 Lahan · Lereng Bawah & Lebih Terbuka",
-    image: "/images/segmen-c-palawija.jpg",
+    image: "/images/segmen-c-palawija.webp",
     imageAlt: "Lahan kering terasering dengan mulsa jerami dan tanaman jagung cabai",
     description:
       "Berada di lereng lebih rendah (rata-rata 553 m) dengan tutupan vegetasi lebih jarang (NDVI 0,577) dan pH 5,97. Disarankan penambahan kompos untuk menjaga kelembapan tanah.",
@@ -95,7 +95,7 @@ const SPACE_TABS = [
     id: "kalurahan",
     label: "5 Kalurahan Cangkringan",
     subtitle: "100 Lahan · Total 108,7 Hektar",
-    image: "/images/hero-merapi.jpg",
+    image: "/images/hero-merapi.webp",
     imageAlt: "Lanskap lima kalurahan Cangkringan berlatar Gunung Merapi",
     description:
       "Meliputi Umbulharjo (26), Argomulyo (24), Wukirsari (18), Glagaharjo (17), dan Kepuharjo (15) di atas tanah vulkanik Merapi.",
@@ -116,7 +116,7 @@ const FEATURED_CROPS = [
     queryName: "Padi",
     variety: "IR64",
     costPerHa: 14318434,
-    image: "/images/segmen-a-padi.jpg",
+    image: "/images/segmen-a-padi.webp",
     imageAlt: "Hamparan sawah padi beririgasi di lereng Merapi",
     summary:
       "Tenaga kerja mencakup lebih dari separuh biaya per hektar. Ideal untuk lahan beririgasi lancar dengan pantauan hama Wereng.",
@@ -126,7 +126,7 @@ const FEATURED_CROPS = [
     queryName: "Salak Pondoh",
     variety: "Pondoh Sleman",
     costPerHa: 9398454,
-    image: "/images/segmen-b-salak.jpg",
+    image: "/images/segmen-b-salak.webp",
     imageAlt: "Rumpun Salak Pondoh Sleman dengan tandan buah di tanah vulkanik",
     summary:
       "Komoditas unggulan lereng Merapi dengan biaya tanam per hektar terendah pada dataset. Cocok di tanah agak masam (pH 5,5–6,5).",
@@ -136,7 +136,7 @@ const FEATURED_CROPS = [
     queryName: "Jagung",
     variety: "Bisi 18 / Lokal / Servo / Tajuk",
     costPerHa: 11009217,
-    image: "/images/crop-hortikultura.jpg",
+    image: "/images/crop-hortikultura.webp",
     imageAlt: "Hasil panen bawang merah, cabai merah, dan kompos organik di keranjang bambu",
     summary:
       "Pilihan rotasi tanam: Jagung (Rp 11,01 jt/ha), Bawang Merah (Rp 10,31 jt/ha), Cabai Merah (Rp 10,28 jt/ha), dan Tomat (Rp 9,85 jt/ha).",
@@ -433,7 +433,7 @@ export default function HomePage() {
         {/* 6. Compact Transparency & Methodology Band */}
         <section className="relative overflow-hidden bg-[#112617] px-6 py-16 text-[#FFFFFF] md:px-12 md:py-20">
           <img
-            src="/images/merapi-amber-band.jpg"
+            src="/images/merapi-amber-band.webp"
             alt="Lanskap lereng Gunung Merapi saat senja"
             loading="lazy"
             decoding="async"

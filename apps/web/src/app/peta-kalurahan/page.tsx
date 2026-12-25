@@ -103,7 +103,7 @@ export default function PetaKalurahanPage() {
 
         <div className="overflow-hidden rounded-[6px] border border-[rgba(48,48,48,0.18)] shadow-[0_4px_20px_rgba(17,38,23,0.08)]">
           <img
-            src="/images/hero-merapi.jpg"
+            src="/images/hero-merapi.webp"
             alt="Lanskap Kecamatan Cangkringan berlatar Gunung Merapi"
             className="h-48 w-full object-cover md:h-64"
           />

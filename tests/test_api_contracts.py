@@ -193,3 +193,39 @@ def test_segments_and_validation_contracts(client: TestClient, tmp_path: Path) -
     with sqlite3.connect(_db_path()) as conn:
         mode = conn.execute("PRAGMA journal_mode;").fetchone()[0]
     assert str(mode).lower() == "wal"
+
+
+def test_chat_rate_limit_and_pii_redaction(
+    client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import sqlite3
+    import apps.api.routers.chat as chat_router
+    from apps.api.storage.telemetry import _db_path, redact_pii
+
+    assert "[no_telepon]" in redact_pii("Hubungi saya di 0812-3456-7890")
+    assert "[no_telepon]" in redact_pii("WA +62 812 3456 7890")
+    assert "[email]" in redact_pii("Email saya petani@example.com")
+
+    chat_router.reset_rate_limiter()
+    monkeypatch.setenv("CHAT_RATE_LIMIT_PER_MIN", "2")
+
+    r1 = client.post(
+        "/api/v1/chat",
+        json={"question": "Berapa biaya padi? WA saya 0812-3456-7890 petani@example.com"},
+    )
+    r2 = client.post("/api/v1/chat", json={"question": "Berapa biaya jagung?"})
+    r3 = client.post("/api/v1/chat", json={"question": "Berapa biaya tomat?"})
+
+    assert r1.status_code == 200
+    assert r2.status_code == 200
+    assert r3.status_code == 429
+
+    with sqlite3.connect(_db_path()) as conn:
+        stored_q = conn.execute("SELECT question FROM chat_logs ORDER BY id ASC LIMIT 1").fetchone()[0]
+    assert "0812-3456-7890" not in stored_q
+    assert "petani@example.com" not in stored_q
+    assert "[no_telepon]" in stored_q
+    assert "[email]" in stored_q
+
+    chat_router.reset_rate_limiter()

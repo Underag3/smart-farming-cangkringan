@@ -75,7 +75,7 @@ export function HeroSection() {
         className="pointer-events-none absolute inset-x-0 -top-[10%] -bottom-[10%]"
       >
         <img
-          src="/images/hero-merapi.jpg"
+          src="/images/hero-merapi.webp"
           alt="Lanskap pertanian terasering lereng Gunung Merapi di Cangkringan saat fajar"
           decoding="async"
           fetchPriority="high"

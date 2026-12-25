@@ -43,7 +43,7 @@ Sebelum mengembangkan fitur baru, menyusun laporan, atau meminta bantuan AI/LLM 
 ```text
 ├── apps/
 │   ├── api/                 # Backend FastAPI, router REST /api/v1, artifacts model, SQLite anonim
-│   └── web/                 # Frontend Next.js 14 App Router (Tailwind CSS, GSAP)
+│   └── web/                 # Frontend Next.js 16 App Router (Tailwind CSS, GSAP)
 ├── packages/
 │   ├── agronomy/            # Mesin kesesuaian komoditas, OOD guard, dan kalkulator RAB/BEP
 │   └── rag/                 # Basis pengetahuan markdown, hybrid retriever, dan tool-calling
@@ -84,9 +84,10 @@ uv pip install -e . --no-deps
 uvicorn apps.api.main:app --reload --port 8000
 ```
 
-*(Opsional)* Mereproduksi ulang model dan `data_ringkas.json` dari dataset Excel lokal:
+*(Opsional)* Mereproduksi ulang model dan `data_ringkas.json` dari dataset Excel lokal (pastikan `pandas` dan `openpyxl` terpasang karena `apps/api/requirements.txt` hanya memuat dependensi runtime API):
 
 ```bash
+uv pip install pandas openpyxl
 python ml/train_and_export.py --excel "path/ke/Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx"
 python ml/verify_artifacts.py
 ```

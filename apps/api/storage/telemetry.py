@@ -4,10 +4,20 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
+
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_PHONE_RE = re.compile(r"(?:\+62|62|0)[\s-]?8\d{1,3}(?:[\s-]?\d{2,4}){2,3}\b")
+
+
+def redact_pii(text: str) -> str:
+    """Redact common Indonesian phone numbers and email addresses before logging."""
+    cleaned = _EMAIL_RE.sub("[email]", text)
+    return _PHONE_RE.sub("[no_telepon]", cleaned)
 
 
 DEFAULT_DB_PATH = Path(__file__).resolve().parent / "telemetry.db"
@@ -76,13 +86,14 @@ def log_chat_turn(
                 INSERT OR IGNORE INTO chat_logs (message_id, question, answer, mode, tools_used, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (message_id, question, answer, mode, json.dumps(tools_used), now),
+                (message_id, redact_pii(question), redact_pii(answer), mode, json.dumps(tools_used), now),
             )
 
 
 def log_feedback(message_id: str, rating: int, comment: str | None = None) -> None:
     """Store anonymous thumbs-up/down rating for a chat message."""
     now = datetime.now(timezone.utc).isoformat()
+    safe_comment = redact_pii(comment) if comment else None
     with closing(_connect()) as conn:
         with conn:
             conn.execute(
@@ -90,5 +101,5 @@ def log_feedback(message_id: str, rating: int, comment: str | None = None) -> No
                 INSERT INTO chat_feedback (message_id, rating, comment, created_at)
                 VALUES (?, ?, ?, ?)
                 """,
-                (message_id, rating, comment, now),
+                (message_id, rating, safe_comment, now),
             )

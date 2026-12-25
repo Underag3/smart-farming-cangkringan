@@ -237,7 +237,10 @@ def _mark_model_cooldown(model: str, exc: Exception) -> None:
 
 
 def _call_single_model_with_tools(
-    client: OpenAI,
+    api_key: str,
+    base_url: str,
+    per_model_timeout: float,
+    deadline: float,
     model: str,
     base_messages: list[dict[str, Any]],
     base_citations: list[dict[str, str]],
@@ -246,7 +249,19 @@ def _call_single_model_with_tools(
     tools_used: list[str] = []
     citations = list(base_citations)
 
+    def _make_client() -> OpenAI:
+        remaining = deadline - time.monotonic()
+        if remaining <= 1.5:
+            raise TimeoutError(f"Anggaran waktu habis sebelum memanggil model '{model}'.")
+        return OpenAI(
+            api_key=api_key,
+            base_url=base_url,
+            timeout=max(1.0, min(per_model_timeout, remaining)),
+            max_retries=0,
+        )
+
     for _ in range(3):
+        client = _make_client()
         resp = client.chat.completions.create(
             model=model,
             messages=messages,
@@ -298,7 +313,8 @@ def _call_single_model_with_tools(
                 }
             )
 
-    final_resp = client.chat.completions.create(model=model, messages=messages, temperature=0.1)
+    final_client = _make_client()
+    final_resp = final_client.chat.completions.create(model=model, messages=messages, temperature=0.1)
     final_answer = (final_resp.choices[0].message.content or "").strip()
     if not final_answer:
         raise RuntimeError(f"Model '{model}' mengembalikan respons akhir kosong.")
@@ -352,15 +368,12 @@ def _call_llm_with_tools(
         if remaining <= 1.5:
             logger.warning("Anggaran waktu routing LLM habis (%.1fs); beralih ke fallback.", total_budget)
             break
-        client = OpenAI(
-            api_key=api_key,
-            base_url=base_url,
-            timeout=max(1.0, min(timeout, remaining)),
-            max_retries=0,
-        )
         try:
             answer, tools_used, citations = _call_single_model_with_tools(
-                client=client,
+                api_key=api_key,
+                base_url=base_url,
+                per_model_timeout=timeout,
+                deadline=deadline,
                 model=model,
                 base_messages=base_messages,
                 base_citations=base_citations,

@@ -162,15 +162,34 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         return {"error": str(exc)}
 
 
+def _parse_locale_number(raw: str) -> float | None:
+    """Parse Indonesian or standard numeric strings (e.g. '1.000', '1.250,5', '0,4', '0.4')."""
+    s = raw.strip()
+    if not s:
+        return None
+    if "," in s and "." in s:
+        if s.rfind(",") > s.rfind("."):
+            s = s.replace(".", "").replace(",", ".")
+        else:
+            s = s.replace(",", "")
+    elif "," in s:
+        if re.fullmatch(r"\d{1,3}(?:,\d{3})+", s):
+            s = s.replace(",", "")
+        else:
+            s = s.replace(",", ".")
+    elif "." in s and re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):
+        s = s.replace(".", "")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
 def _extract_number(pattern: str, text: str) -> float | None:
     match = re.search(pattern, text, flags=re.IGNORECASE)
     if not match:
         return None
-    raw = match.group(1).replace(",", ".")
-    try:
-        return float(raw)
-    except ValueError:
-        return None
+    return _parse_locale_number(match.group(1))
 
 
 def _detect_commodity_in_text(text: str) -> str | None:
@@ -182,10 +201,10 @@ def _detect_commodity_in_text(text: str) -> str | None:
 
 
 def _extract_area_ha(text: str) -> float | None:
-    ha_val = _extract_number(r"(\d+(?:[.,]\d+)?)\s*(?:ha|hektar)\b", text)
+    ha_val = _extract_number(r"(\d+(?:[.,]\d+)*)\s*(?:ha|hektar)\b", text)
     if ha_val is not None:
         return ha_val
-    m2_val = _extract_number(r"(\d+(?:[.,]\d+)?)\s*(?:m2|m²|meter\s*persegi)\b", text)
+    m2_val = _extract_number(r"(\d+(?:[.,]\d+)*)\s*(?:m2|m²|meter\s*persegi)\b", text)
     if m2_val is not None:
         return round(m2_val / 10000.0, 4)
     return None

@@ -11,7 +11,7 @@ TaniCerdas Cangkringan memakai arsitektur **decoupled monorepo** yang memisahkan
 ```text
 +-----------------------------------+        HTTPS (JSON + CORS)        +------------------------------------------+
 |  Frontend Web (Vercel)            |  ------------------------------>  |  Backend API (Hugging Face Gradio Space) |
-|  apps/web (Next.js 14 App Router) |  <------------------------------  |  apps/api + packages/{agronomy,rag}      |
+|  apps/web (Next.js 16 App Router) |  <------------------------------  |  apps/api + packages/{agronomy,rag}      |
 +-----------------------------------+                                   +------------------------------------------+
                                                                                |                    |
                                                                                v                    v
@@ -60,7 +60,7 @@ smart_cangkringan/
 │   │   └── storage/
 │   │       └── telemetry.py         # Penyimpanan anonim chat & rating ke SQLite (zero PII)
 │   │
-│   └── web/                         # Aplikasi Frontend Next.js 14 (TypeScript + Tailwind)
+│   └── web/                         # Aplikasi Frontend Next.js 16 (TypeScript + Tailwind)
 │       ├── next.config.mjs          # Kondisional standalone (Docker) vs standard (Vercel)
 │       ├── package.json
 │       └── src/
@@ -112,12 +112,12 @@ smart_cangkringan/
 ## 3. Alur Data End-to-End
 
 ### A. Alur Offline (Training & Audit Sekali Jalan)
-1. Dataset mentah Excel (`Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx`, tidak masuk Git) diproses oleh [ml/train_and_export.py](ml/train_and_export.py).
+1. Dataset mentah Excel (`Smart_Farming_Cangkringan_Sleman_2022_2026.xlsx`, tidak masuk Git) diproses oleh [ml/train_and_export.py](../ml/train_and_export.py).
 2. Skrip tersebut:
    - Melatih `StandardScaler` + `KMeans(n_clusters=3, random_state=42, n_init=20)` hanya pada 4 fitur biofisik (`elevation_m`, `soil_ph`, `organic_carbon`, `NDVI`).
    - Memetakan label klaster mentah secara deterministik menjadi kunci kanonik **A**, **B**, **C** berdasarkan rata-rata elevasi dan NDVI.
    - Mengukur *silhouette score* 4 fitur (`0,2233`) vs 5 fitur lama (`0,1689`).
-   - Mengaudit sheet `Planting_Harvest`, `ML_Dataset`, `Price_Data`, `Weather_Data`, `Pest_Data`, dan `Cost_Data`, lalu menyimpannya ke [apps/api/artifacts/data_ringkas.json](apps/api/artifacts/data_ringkas.json) dan [apps/api/artifacts/profil_segmen.json](apps/api/artifacts/profil_segmen.json).
+   - Mengaudit sheet `Planting_Harvest`, `ML_Dataset`, `Price_Data`, `Weather_Data`, `Pest_Data`, dan `Cost_Data`, lalu menyimpannya ke [apps/api/artifacts/data_ringkas.json](../apps/api/artifacts/data_ringkas.json) dan [apps/api/artifacts/profil_segmen.json](../apps/api/artifacts/profil_segmen.json).
 3. Verifikasi dijalankan lewat `python ml/verify_artifacts.py` untuk memastikan setiap centroid klaster memprediksi segmennya sendiri dan jumlah rincian biaya cocok 100%.
 
 ### B. Alur Runtime (Saat Pengguna Mengakses Website)

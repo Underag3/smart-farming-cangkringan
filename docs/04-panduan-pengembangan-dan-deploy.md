@@ -42,7 +42,7 @@ cd apps/web
 npm install
 npm run dev
 ```
-Buka `http://localhost:3000`. Secara default, [apps/web/src/lib/api.ts](apps/web/src/lib/api.ts) akan mengarah ke `NEXT_PUBLIC_API_URL` jika diisi di `apps/web/.env.local`, atau fallback ke `<hostname>:8000`.
+Buka `http://localhost:3000`. Secara default, [apps/web/src/lib/api.ts](../apps/web/src/lib/api.ts) akan mengarah ke `NEXT_PUBLIC_API_URL` jika diisi di `apps/web/.env.local`, atau fallback ke `<hostname>:8000`.
 
 > Catatan jika port `3000` dipakai proyek lain: jalankan `npm run dev -- -p 3001` dan pastikan `CORS_ORIGINS` di `.env` mencantumkan `http://localhost:3001`.
 
@@ -79,7 +79,7 @@ Branch `main` dilindungi oleh **Branch Protection Rule** (`Require a pull reques
    ```
 2. **Jangan pernah commit file sensitif/mentah:** `.env`, `apps/web/.env.local`, `*.xlsx`, `*.db` sudah ditahan di `.gitignore`.
 3. **Push branch dan buat Pull Request (PR) ke `main` di GitHub.**
-4. **GitHub Actions ([.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml)) otomatis menjalankan:**
+4. **GitHub Actions ([.github/workflows/ci-cd.yml](../.github/workflows/ci-cd.yml)) otomatis menjalankan:**
    - Job `Backend Tests & Artifacts`: `pytest -v` dan `python ml/verify_artifacts.py`.
    - Job `Frontend Typecheck & Production Build`: `npx tsc --noEmit` dan `npm run build` di `apps/web`.
 5. Setelah dua status check hijau dan PR di-**Merge** ke `main`:
@@ -91,7 +91,7 @@ Branch `main` dilindungi oleh **Branch Protection Rule** (`Require a pull reques
 ## 4. Arsitektur Produksi (Vercel + Hugging Face Spaces)
 
 ### A. Backend di Hugging Face Spaces (`sdk: gradio`)
-Karena Hugging Face mewajibkan paket berbayar untuk Docker Space murni, backend dijalankan gratis memakai **Gradio SDK** ([deploy/huggingface/README.md](deploy/huggingface/README.md) & [deploy/huggingface/app.py](deploy/huggingface/app.py)) yang membungkus FastAPI `apps.api.main:app`:
+Karena Hugging Face mewajibkan paket berbayar untuk Docker Space murni, backend dijalankan gratis memakai **Gradio SDK** ([deploy/huggingface/README.md](../deploy/huggingface/README.md) & [deploy/huggingface/app.py](../deploy/huggingface/app.py)) yang membungkus FastAPI `apps.api.main:app`:
 - `os.environ["GRADIO_SSR_MODE"] = "false"` dan `ssr_mode=False` diset eksplisit agar proses Node SSR Gradio tidak merebut port `7860`.
 - `SQLITE_DB_PATH` diarahkan ke `/tmp/telemetry.db` karena filesystem Space di luar `/tmp` bersifat sementara/terbatas.
 - Route `/` menampilkan panel cek status Gradio, sementara seluruh endpoint REST tetap berada di `/health`, `/api/v1/*`, dan `/docs`.
@@ -120,5 +120,5 @@ Karena Hugging Face mewajibkan paket berbayar untuk Docker Space murni, backend 
 |---|---|---|
 | Browser menampilkan `Failed to fetch` di Vercel | `CORS_ORIGINS` di HF Space memakai `/` di akhir atau `NEXT_PUBLIC_API_URL` salah/kosong | Pastikan `CORS_ORIGINS` dan `NEXT_PUBLIC_API_URL` tanpa `/` di akhir; setelah mengubah env di Vercel, lakukan **Redeploy**. |
 | Chat error timeout / `signal is aborted` | Backend HF Space baru bangun (*cold start*) atau routing banyak model melebihi anggaran waktu | Pastikan `LLM_TIMEOUT_SECONDS=10` dan `LLM_TOTAL_BUDGET_SECONDS=30` di backend; tunggu beberapa detik lalu kirim ulang. |
-| Hugging Face Space error `address already in use` pada `7860` | Mode SSR Gradio (Node) aktif atau uvicorn binding ganda | Pastikan memakai [deploy/huggingface/app.py](deploy/huggingface/app.py) yang menonaktifkan `GRADIO_SSR_MODE=false` & `ssr_mode=False`. |
+| Hugging Face Space error `address already in use` pada `7860` | Mode SSR Gradio (Node) aktif atau uvicorn binding ganda | Pastikan memakai [deploy/huggingface/app.py](../deploy/huggingface/app.py) yang menonaktifkan `GRADIO_SSR_MODE=false` & `ssr_mode=False`. |
 | `uvicorn` lokal gagal import `apps.api.main` | Salah memakai titik `apps.api.main.app` alih-alih titik dua, atau belum `pip install -e .` | Jalankan `uvicorn apps.api.main:app --reload --port 8000` dari root folder repositori. |

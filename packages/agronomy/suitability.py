@@ -314,7 +314,18 @@ def score_commodities(
         total_score = round(elev_pts + ph_pts + water_pts + oc_pts)
         total_score = max(0, min(100, int(total_score)))
 
-        if total_score >= 82:
+        # Hard cap: faktor biofisik di luar toleransi tidak boleh tertutup oleh faktor lain.
+        if elev_status == "out" and ph_status == "out":
+            total_score = min(total_score, 35)
+            reasons.append("Faktor pembatas berat: elevasi dan pH sama-sama di luar batas toleransi komoditas.")
+        elif elev_status == "out" or ph_status == "out":
+            total_score = min(total_score, 49)
+            out_label = "elevasi" if elev_status == "out" else "pH tanah"
+            reasons.append(f"Faktor pembatas berat: {out_label} berada di luar batas toleransi komoditas.")
+
+        if elev_status == "out" or ph_status == "out":
+            tier = "Perlu Penyesuaian"
+        elif total_score >= 82:
             tier = "Sangat Cocok"
         elif total_score >= 65:
             tier = "Cukup Cocok"
